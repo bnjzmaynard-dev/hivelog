@@ -68,6 +68,14 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .hd{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;white-space:nowrap}.hd i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .hd.green i{background:#3a9a3a}.hd.orange i{background:#e8862a}.hd.red i{background:#d0342c}
 .hg{background:#3a9a3a!important}.ho{background:#e8862a!important}.hr{background:#d0342c!important}
+.bx{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;border-left:5px solid var(--honey)}
+.bx.br{border-left-color:#7a4b16}
+.bxh{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:center;font-weight:700}
+.bxr{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--mute)}
+.bx .seg button{min-height:42px;font-size:15px}
+.bx .seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}.bx .seg.five button{font-size:13px}
+.bx .seg button.brd[aria-pressed=true]{background:#7a4b16;border-color:#7a4b16;color:#fff}
+.bxsum{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--honey2);font-size:14px}
 .edb{min-height:40px;padding:0 12px;font-size:14px;align-self:center}
 .chip.sm{min-height:44px;padding:0 13px;font-size:15px;font-weight:400}
 .chip[aria-pressed=true],.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:var(--hink)}
@@ -157,13 +165,23 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
   </div>
 
   <div class="card">
-    <h2>Health checks</h2>
-    <div class="small mute" style="margin-bottom:4px">Mark Clear when you've looked and found nothing, so the log shows the check was done.</div>
+    <details class="occ" id="bxDet"><summary>Box breakdown</summary>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small mute">Box 1 is the bottom box.</span>
+        <div class="step"><button data-a="bxn" data-d="-1" aria-label="Fewer boxes">−</button><output id="o-bxn"></output><button data-a="bxn" data-d="1" aria-label="More boxes">+</button></div></div>
+      <div id="bxList"></div>
+      <div class="bxsum" id="bxSum"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <details class="occ" id="hcDet"><summary>Health checks</summary>
+    <div class="small mute" style="margin:6px 0 4px">Mark Clear when you've looked and found nothing, so the log shows the check was done.</div>
     <div id="health"></div>
     <div class="acts" style="margin-top:10px">
       <div><button class="tog" data-a="tog" data-k="wash" style="flex:1 1 200px"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg>Alcohol wash done</button>
       <div class="step" id="washStep"><span class="small mute">mites</span><button data-a="step" data-k="mites" data-d="-1">−</button><output id="o-mites"></output><button data-a="step" data-k="mites" data-d="1">+</button></div></div>
     </div>
+    </details>
   </div>
 
   <div class="card">
@@ -210,6 +228,11 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
     <div class="thumbs" id="fphotos"></div>
   </div>
 
+  <div class="card">
+    <h2>Comments</h2>
+    <textarea id="fnotes" placeholder="Anything else: box moves, what to do next time"></textarea>
+  </div>
+
   <div class="card voice">
     <h2>Transcribe</h2>
     <div class="small mute" id="vhint">Tap the mic at the bottom of the screen, then scroll the form and talk through what you see. Tap it again to stop, and the form fills itself. Your words land here; tap Fill form to run them again after editing.</div>
@@ -220,11 +243,6 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
       <button class="btn" data-a="clrv">Clear</button>
     </div>
     <div class="msg" id="vmsg"></div>
-  </div>
-
-  <div class="card">
-    <h2>Comments</h2>
-    <textarea id="fnotes" placeholder="Anything else: box moves, what to do next time"></textarea>
   </div>
 
   <div class="savebar">
@@ -240,7 +258,7 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
 
 <style>
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
-.hcard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px;display:flex;flex-direction:column;gap:3px}
+.hcard{text-align:left;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--line);border-radius:14px;padding:12px;min-height:120px;display:flex;flex-direction:column;gap:3px}
 .hcard b{font-family:Archivo;font-size:18px}
 .hcard .code{font-size:16px}
 .flag{color:var(--bad);font-weight:700;font-size:13px}
@@ -261,6 +279,8 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
 
 <style>
 .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+.st-red{border-left:7px solid #d0342c!important}.st-orange{border-left:7px solid #e8862a!important}.st-green{border-left:7px solid #3a9a3a!important}
+.stl{font-size:13px;font-weight:700}.stl.red{color:#d0342c}.stl.orange{color:#c06a10}.stl.green{color:#2f7d32}
 details.ent{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
 details.ent>summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 10px}
 details.ent>summary::-webkit-details-marker{display:none}
@@ -277,6 +297,7 @@ details.ent .body div{margin:3px 0}
   <div id="logList"></div>
   <div class="card" id="setup">
     <h2>Sync to Google Sheet</h2>
+    <div class="small mute" style="margin:-4px 0 8px">App version <span id="appv"></span></div>
     <div id="syncInfo" class="small" style="margin-bottom:8px"></div>
     <label class="field"><span>Sheet web app URL</span><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label class="field"><span>Key</span><input type="text" id="cfgKey" placeholder="The key in your Apps Script" autocomplete="off"></label>
@@ -349,6 +370,7 @@ details.ent .body div{margin:3px 0}
 {
 /* Fill these in before deploying, or enter them on the Log tab of each phone. */
 const CONFIG={endpoint:'',key:''};
+const APPV='v6 · 6 Dec 2026';
 
 const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -375,12 +397,21 @@ const IC={
 const ic=k=>`<svg class="i" viewBox="0 0 24 24">${IC[k]}</svg>`;
 const RATES=[['e','Eggs'],['b','Brood'],['p','Population'],['h','Honey']];
 const HEALTH=[['varroa','Varroa','mite','Suspect'],['foulbrood','Foulbrood','fb','Suspect'],['chalk','Chalkbrood','cb','Detected'],['braula','Braula fly','fly','Detected']];
-const health=r=>{const v=HEALTH.map(([k])=>r[k]);return v.includes('det')?'red':v.every(x=>x==='clear')?'green':'orange'};
+const BRAULA_FROM=Date.UTC(2026,11,5,8,0); // Braula check added 5 Dec 2026; older entries aren't marked down for it
+const hkeys=r=>HEALTH.map(([k])=>k).filter(k=>!(k==='braula'&&r[k]==null&&r.saved&&r.saved<BRAULA_FROM));
+const hasHealth=r=>HEALTH.some(([k])=>r[k]);
+const health=r=>{const v=hkeys(r).map(k=>r[k]);return v.includes('det')?'red':v.every(x=>x==='clear')?'green':'orange'};
+// Overall hive status from the every-inspection checks
+const hstat=r=>{if(r.kind==='queen'||(r.queen==null&&r.e==null&&r.b==null&&r.p==null&&r.h==null))return null;
+  if(r.queen==='no'||r.e===0||(hasHealth(r)&&health(r)==='red'))return 'red';
+  if(r.b===0||r.p===0||r.h===0)return 'orange';
+  return 'green'};
+const STXT={red:'Needs attention: not queen right, no eggs, or disease suspected',orange:'Check soon: brood, population or honey low',green:'Good: queen right and laying'};
 const HTXT={green:'All checks clear',orange:'Not all checked',red:'Suspect or detected'};
 const hdot=(r,txt)=>{const h=health(r);return `<span class="hd ${h}" title="${HTXT[h]}"><i></i>${txt===false?'':txt||'Health'}</span>`};
 const hword=k=>(HEALTH.find(h=>h[0]===k)||[])[3]||'Detected';
 const BASE=[['Queen Victoria',[['QV','Main'],['QV-N1','Nuc 1'],['QV-N2','Nuc 2'],['QV-N3','Nuc 3']]],['Queen Elizabeth',[['QE','Main'],['QE-N1','Nuc 1'],['QE-N2','Nuc 2'],['QE-N3','Nuc 3']]],['Swarms',[['S1','Swarm 1'],['S2','Swarm 2'],['S3','Swarm 3']]]];
-const STEPS=[['syrup','Sugar syrup','syrup',' L',.5],['framesAdded','Resources added','frame','',1],['broodMoved','Brood moved','b','',1],['boxes','Boxes +/−','box','',1]];
+const STEPS=[['syrup','Sugar syrup','syrup',' L',.5],['framesAdded','Resources','frame','',1],['broodMoved','Brood','b','',1],['boxes','Boxes +/−','box','',1]];
 const TEMPER=['Calm','Busy','Agitated','Defensive'];
 const OBS=['Drones flying','Drone brood','Excess pollen','Brood space tight','Swarm signs','Bearding','Robbing','Wax moth','Dead bees at entrance','Strong numbers','Low numbers'];
 const WX=['Sunny','Overcast','Windy','Cool','Warm','Showers'];
@@ -398,9 +429,17 @@ const allIds=()=>{const b=BASE.flatMap(g=>g[1].map(x=>x[0])),ex=[...new Set([...
 const GEN=["Robbie's","Martin's Mongrels","Heather's","Maynard's","Olwagen's","Roots'"];
 const genes=()=>[...new Set([...GEN,...(S.lines||[]),...live().map(r=>r.queenLine).filter(Boolean)])];
 const QS={src:'Introduced',line:'',date:''};
+const stackTxt=st=>(st||[]).map((b,i)=>`${i+1} ${b.t==='br'?'Brood'+(b.r==null?'':' '+(b.r?'+'.repeat(b.r):'−')):'Super'+(b.c==null?'':' '+b.c+'% capped')}`).join('; ');
+function bxSummary(st){const br=st.filter(b=>b.t==='br').length,hn=st.filter(b=>b.t==='hn'),cap=hn.reduce((a,b)=>a+(b.c||0)/100,0);return `${br} brood · ${hn.length} super${hn.length===1?'':'s'}${hn.length?` · about ${cap.toFixed(1)} box${cap===1?'':'es'} capped`:''}`}
+function lastStack(hive){const r=live().filter(x=>x.hive===hive&&x.stack&&x.stack.length&&x.id!==F.id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0)).pop();return r?r.stack.map(b=>({...b})):[]}
+function bxDraw(){
+  const st=F.stack;$('#o-bxn').textContent=st.length?st.length+(st.length===1?' box':' boxes'):'None';
+  $('#bxList').innerHTML=st.map((b,i)=>`<div class="bx ${b.t}"><div class="bxh"><span>Box ${i+1}</span><div class="seg two txt"><button class="brd" data-a="bxt" data-i="${i}" data-v="br" aria-pressed="${b.t==='br'}">Brood</button><button data-a="bxt" data-i="${i}" data-v="hn" aria-pressed="${b.t==='hn'}">Honey super</button></div></div>${b.t==='br'?`<div class="bxr"><span>Frames</span><div class="seg">${[0,1,2,3].map(v=>`<button data-a="bxv" data-i="${i}" data-k="r" data-v="${v}" aria-pressed="${b.r===v}">${v?'+'.repeat(v):'−'}</button>`).join('')}</div></div>`:`<div class="bxr"><span>Capped</span><div class="seg five">${[0,25,50,75,100].map(v=>`<button data-a="bxv" data-i="${i}" data-k="c" data-v="${v}" aria-pressed="${b.c===v}">${v}%</button>`).join('')}</div></div>`}</div>`).reverse().join('');
+  $('#bxSum').hidden=!st.length;$('#bxSum').textContent=st.length?bxSummary(st):'';
+}
 function geneHtml(o,scope){return `<div class="sub" style="margin-top:12px">Genetics</div><div class="chips">${genes().map(g=>`<button class="chip sm" data-a="gene" data-k="${scope}" data-v="${esc(g)}" aria-pressed="${o.line===g}">${esc(g)}</button>`).join('')}</div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" class="geneNew" placeholder="Other line"><button class="btn" data-a="addgene" data-k="${scope}">Add</button></div>`}
 
-const blank=()=>({id:null,kind:'insp',date:today(),hive:null,by:S.who,queen:null,queenEv:null,laying:null,temper:null,e:null,b:null,p:null,h:null,syrup:0,framesAdded:0,broodMoved:0,boxes:0,varroa:null,foulbrood:null,chalk:null,wash:false,mites:0,requeened:false,queenDate:'',queenSrc:'Introduced',queenLine:'',qcAdded:false,qcSeen:0,obs:[],weather:[],flowering:[],pollenCol:[],notes:'',photos:[]});
+const blank=()=>({id:null,kind:'insp',date:today(),hive:null,by:S.who,queen:null,queenEv:null,laying:null,temper:null,e:null,b:null,p:null,h:null,syrup:0,framesAdded:0,broodMoved:0,boxes:0,varroa:null,foulbrood:null,chalk:null,wash:false,mites:0,requeened:false,queenDate:'',queenSrc:'Introduced',queenLine:'',stack:[],qcAdded:false,qcSeen:0,obs:[],weather:[],flowering:[],pollenCol:[],notes:'',photos:[]});
 if(!S){S={who:'Ben',hives:[],entries:[],cfg:{}};S.entries=seed()}
 S.cfg=S.cfg||{};
 let F=blank(), adding=false, pendingDel=null, detailHive=null, SMP=null, DIC=null, SR=null, listening=false, syncing=false, settingQ=false;
@@ -471,10 +510,13 @@ function sync(){
   press('[data-a=multi]',b=>F[b.dataset.k].includes(b.dataset.v));
   HEALTH.forEach(([k])=>$('#st-'+k).textContent=F[k]==='clear'?'checked, clear':F[k]==='det'?(hword(k)==='Suspect'?'suspect, follow up':'detected'):'not checked');
   $('#evRow').hidden=F.queen!=='yes';
-  STEPS.forEach(([k,,,u])=>{const v=F[k];$('#o-'+k).textContent=(k==='boxes'||k==='framesAdded')?(v>0?'+'+v:v<0?'−'+(-v):'0'):v+(u||'')});
+  STEPS.forEach(([k,,,u])=>{const v=F[k];$('#o-'+k).textContent=(k==='boxes'||k==='framesAdded'||k==='broodMoved')?(v>0?'+'+v:v<0?'−'+(-v):'0'):v+(u||'')});
   $('#o-qcSeen').textContent=F.qcSeen;$('#o-mites').textContent=F.mites;
   $('#washStep').hidden=!F.wash;$('#qdRow').hidden=!F.requeened;
   if(F.requeened||F.qcAdded||F.qcSeen)$('#occ').open=true;
+  if(HEALTH.some(([k])=>F[k])||F.wash)$('#hcDet').open=true;
+  if(F.stack.length)$('#bxDet').open=true;
+  bxDraw();
   $('#fnotes').value=F.notes;
   const qi=F.hive&&queenInfo(F.hive);
   $('#qageForm').innerHTML=!F.hive?'':qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen is <b>${qi.txt}</b> old${qi.line?' · '+esc(qi.line):''} · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded. Set it from this hive's page, or tick Requeened below.</span></div>`;
@@ -597,8 +639,8 @@ function status(){
 /* ---------- hives & log ---------- */
 const byHive=id=>live().filter(r=>r.hive===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0));
 function hives(){
-  $('#hiveList').innerHTML=`<div class="hgrid">${allIds().map(id=>{const l=byHive(id).filter(r=>r.kind!=='queen'),last=l[l.length-1],lq=[...l].reverse().find(r=>r.queen),qi=queenInfo(id),recent=l.slice(-3);
-    return `<button class="hcard" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.txt}${qi.line?' · '+esc(qi.line):''}</span>`:''}${lq&&lq.queen==='no'?'<span class="flag">Not queen right</span>':''}${last?hdot(last):''}</button>`}).join('')}</div>`;
+  $('#hiveList').innerHTML=`<div class="hgrid">${allIds().map(id=>{const l=byHive(id).filter(r=>r.kind!=='queen'),last=l[l.length-1],sr=[...l].reverse().find(r=>hstat(r)),st=sr?hstat(sr):null,hr=[...l].reverse().find(hasHealth)||last,lq=[...l].reverse().find(r=>r.queen),qi=queenInfo(id),recent=l.slice(-3);
+    return `<button class="hcard${st?' st-'+st:''}" title="${st?STXT[st]:''}" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.txt}${qi.line?' · '+esc(qi.line):''}</span>`:''}${lq&&lq.queen==='no'?'<span class="flag">Not queen right</span>':''}${st?`<span class="stl ${st}">${{red:'Needs attention',orange:'Check soon',green:'Good'}[st]}</span>`:''}${hr?hdot(hr):''}</button>`}).join('')}</div>`;
 }
 function detail(id){
   const all=byHive(id),l=all.filter(r=>r.kind!=='queen'),ch=l.filter(r=>r.queen||RATES.some(([k])=>r[k]!=null)||HEALTH.some(([k])=>r[k])).slice(-10),n=ch.length,qi=queenInfo(id);
@@ -617,7 +659,7 @@ function detail(id){
 function entry(r){
   const line=(t,v)=>v&&(!Array.isArray(v)||v.length)?`<div><span class="mute">${t}:</span> ${esc(Array.isArray(v)?v.join(', '):v)}</div>`:'';
   const hc=HEALTH.filter(([k])=>r[k]).map(([k,n])=>`${n} ${r[k]==='det'?(hword(k)==='Suspect'?'SUSPECT, follow up':'DETECTED'):'clear'}`).join(', ');
-  return `<details class="ent"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="code" style="font-size:16px">${esc(code(r))}</span>${r.kind==="queen"?"":" "+hdot(r,false)}</span>${r.kind==='queen'?'<span></span>':`<button class="btn edb" data-a="edit" data-v="${esc(r.id)}">${ic('frame').replace('class="i"','class="i" style="width:18px;height:18px"')}Edit</button>`}</summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${line('Did',[r.syrup?r.syrup+' L syrup':'',r.framesAdded?'resources '+(r.framesAdded>0?'+':'')+r.framesAdded:'',r.broodMoved?'brood moved '+r.broodMoved:'',r.boxes?'boxes '+(r.boxes>0?'+':'')+r.boxes:'',r.qcSeen?r.qcSeen+' queen cells seen':'',r.qcAdded?'queen cells added':''].filter(Boolean))}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow"><button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
+  return `<details class="ent${hstat(r)?' st-'+hstat(r):''}"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="code" style="font-size:16px">${esc(code(r))}</span>${r.kind==="queen"?"":" "+hdot(r,false)}</span>${r.kind==='queen'?'<span></span>':`<button class="btn edb" data-a="edit" data-v="${esc(r.id)}">${ic('frame').replace('class="i"','class="i" style="width:18px;height:18px"')}Edit</button>`}</summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${r.stack&&r.stack.length?line('Boxes',bxSummary(r.stack)+' ('+stackTxt(r.stack)+')'):''}${line('Did',[r.syrup?r.syrup+' L syrup':'',r.framesAdded?'resources '+(r.framesAdded>0?'+':'')+r.framesAdded:'',r.broodMoved?'brood '+(r.broodMoved>0?'+':'')+r.broodMoved:'',r.boxes?'boxes '+(r.boxes>0?'+':'')+r.boxes:'',r.qcSeen?r.qcSeen+' queen cells seen':'',r.qcAdded?'queen cells added':''].filter(Boolean))}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow"><button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
 }
 function log(){
   const h=$('#fh').value,w=$('#fw').value;
@@ -642,6 +684,9 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k;
   if(a==='hive'){F.hive=F.hive===v?null:v;hivePick();sync()}
   else if(a==='split'){F.hive=v;sync()}
+  else if(a==='bxn'){const d=+t.dataset.d;if(d>0&&F.stack.length===0&&F.hive&&lastStack(F.hive).length){F.stack=lastStack(F.hive)}else if(d>0&&F.stack.length===0)F.stack=[{t:'br',r:null}];else if(d>0&&F.stack.length<7)F.stack.push({t:F.stack.length>=2?'hn':'br',r:null,c:null});else if(d<0&&F.stack.length)F.stack.pop();bxDraw()}
+  else if(a==='bxt'){const b=F.stack[+t.dataset.i];b.t=v;bxDraw()}
+  else if(a==='bxv'){const b=F.stack[+t.dataset.i],k2=t.dataset.k;b[k2]=b[k2]===+v?null:+v;bxDraw()}
   else if(a==='gene'){const o=k==='qs'?QS:null;if(o){o.line=o.line===v?'':v;press('[data-a=gene][data-k=qs]',b=>QS.line===b.dataset.v)}else{F.queenLine=F.queenLine===v?'':v;press('[data-a=gene][data-k=f]',b=>F.queenLine===b.dataset.v);$('#codePrev').textContent=code(F)}}
   else if(a==='addgene'){const inp=t.parentElement.querySelector('input'),x=inp.value.trim();if(x){S.lines=[...new Set([...(S.lines||[]),x])];store();inp.value='';if(k==='qs'){QS.line=x;QS.date=$('#qsetDate').value;detail(detailHive)}else{F.queenLine=x;inp.blur();sync()}}}
   else if(a==='canceledit'){F=blank();$('#smsg').textContent='';hivePick();sync();photosForm();window.scrollTo(0,0)}
@@ -655,7 +700,7 @@ document.addEventListener('click',e=>{
   else if(a==='multi'){F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v];sync()}
   else if(a==='addflora'){const x=$('#floraNew').value.trim();if(x){const n=x[0].toUpperCase()+x.slice(1);if(!F.flowering.includes(n))F.flowering.push(n);$('#floraNew').value='';sync()}}
   else if(a==='tog'){F[k]=!F[k];if(k==='requeened'&&F.requeened&&!F.queenDate)F.queenDate=F.date;sync()}
-  else if(a==='step'){const st=STEPS.find(s=>s[0]===k),d=(+t.dataset.d)*(st?st[4]:1);F[k]=Math.round((F[k]+d)*10)/10;if(k!=='boxes'&&k!=='framesAdded'&&F[k]<0)F[k]=0;if(k==='mites'&&F.wash)F.varroa=F.mites>0?'det':'clear';sync()}
+  else if(a==='step'){const st=STEPS.find(s=>s[0]===k),d=(+t.dataset.d)*(st?st[4]:1);F[k]=Math.round((F[k]+d)*10)/10;if(!['boxes','framesAdded','broodMoved'].includes(k)&&F[k]<0)F[k]=0;if(k==='mites'&&F.wash)F.varroa=F.mites>0?'det':'clear';sync()}
   else if(a==='rmph'){e.stopPropagation();F.photos=F.photos.filter(p=>p.id!==t.dataset.id);photosForm()}
   else if(a==='viewph'){const im=t.querySelector('img');if(im&&im.src){$('#lbimg').src=im.src.replace('sz=w600','sz=w1600');$('#lb').hidden=false}}
   else if(a==='closelb'){$('#lb').hidden=true}
@@ -668,7 +713,7 @@ document.addEventListener('click',e=>{
     const r={...F,dirty:true,saved:Date.now()},wasEdit=!!r.id;delete r.sample;
     if(r.id){S.entries=S.entries.map(x=>x.id===r.id?r:x)}else{r.id=newId();S.entries.push(r)}
     store();$('#smsg').style.color='var(--ok)';$('#smsg').textContent=`${wasEdit?'Updated':'Saved'} ${label(r.hive)} · ${fd(r.date)}`;
-    F=blank();F.date=r.date;$('#vtext').value='';$('#vmsg').textContent='';$('#occ').open=false;sync();photosForm();status();window.scrollTo(0,0);syncNow()}
+    F=blank();F.date=r.date;$('#vtext').value='';$('#vmsg').textContent='';$('#occ').open=false;$('#hcDet').open=false;$('#bxDet').open=false;sync();photosForm();status();window.scrollTo(0,0);syncNow()}
   else if(a==='tab'){if(v==='hives'){detailHive=null;settingQ=false}show(v)}
   else if(a==='openhive'){detailHive=v;settingQ=false;show('hives')}
   else if(a==='backhives'){detailHive=null;show('hives')}
@@ -682,8 +727,8 @@ document.addEventListener('click',e=>{
   else if(a==='gosync'){detailHive=null;show('log');$('#setup').scrollIntoView();syncNow()}
   else if(a==='savecfg'){S.cfg={endpoint:$('#cfgUrl').value.trim(),key:$('#cfgKey').value.trim()};S.syncErr='';store();syncNow()}
   else if(a==='sync'){syncNow()}
-  else if(a==='csv'){const cols=['date','hive','by','queen','queenEv','e','b','p','h','laying','temper','varroa','foulbrood','chalk','braula','wash','mites','syrup','framesAdded','broodMoved','boxes','qcSeen','qcAdded','requeened','queenDate','queenSrc','queenLine','obs','weather','flowering','pollenCol','notes'];
-    const q=x=>{x=Array.isArray(x)?x.join('; '):String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  else if(a==='csv'){const cols=['date','hive','by','queen','queenEv','e','b','p','h','laying','temper','stack','varroa','foulbrood','chalk','braula','wash','mites','syrup','framesAdded','broodMoved','boxes','qcSeen','qcAdded','requeened','queenDate','queenSrc','queenLine','obs','weather','flowering','pollenCol','notes'];
+    const q=x=>{x=Array.isArray(x)?(x.length&&typeof x[0]==='object'?stackTxt(x):x.join('; ')):String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
     const csv=[cols.join(','),...live().filter(r=>r.kind!=='queen').sort((a,b)=>a.date<b.date?-1:1).map(r=>cols.map(c=>q(c==='hive'?label(r.hive):r[c])).join(','))].join('\n');
     const box=$('#csvbox');box.value=csv;
     navigator.clipboard.writeText(csv).then(()=>{$('#csvmsg').textContent='Copied.'},()=>{box.hidden=false;box.select();$('#csvmsg').textContent='Select all and copy from the box below.'})}
@@ -790,6 +835,7 @@ function seed(){
   return R;
 }
 
+$('#appv').textContent=APPV;
 buildForm();hivePick();sync();photosForm();show('inspect');store();syncNow();
 try{if('serviceWorker' in navigator&&window.self===window.top&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
