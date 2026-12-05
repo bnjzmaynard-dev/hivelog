@@ -22,6 +22,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html,button,label,a,summary{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -372,7 +373,7 @@ details.ent .body div{margin:3px 0}
 {
 /* Fill these in before deploying, or enter them on the Log tab of each phone. */
 const CONFIG={endpoint:'',key:''};
-const APPV='v8 · 6 Dec 2026';
+const APPV='v9 · 6 Dec 2026';
 
 const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -444,6 +445,7 @@ function geneHtml(o,scope){return `<div class="sub" style="margin-top:12px">Gene
 const blank=()=>({id:null,kind:'insp',date:today(),hive:null,by:S.who,queen:null,queenEv:null,laying:null,temper:null,e:null,b:null,p:null,h:null,syrup:0,framesAdded:0,broodMoved:0,boxes:0,varroa:null,foulbrood:null,chalk:null,wash:false,mites:0,requeened:false,queenDate:'',queenSrc:'Introduced',queenLine:'',stack:[],qcAdded:false,qcSeen:0,obs:[],weather:[],flowering:[],pollenCol:[],notes:'',photos:[]});
 if(!S){S={who:'Ben',hives:[],entries:[],cfg:{}};S.entries=seed()}
 S.cfg=S.cfg||{};
+const LT={el:null,t:0};
 let F=blank(), adding=false, pendingDel=null, detailHive=null, SMP=null, DIC=null, SR=null, listening=false, syncing=false, settingQ=false;
 
 function queenInfo(hive){
@@ -684,6 +686,8 @@ function newId(){return 'e'+Date.now().toString(36)+Math.random().toString(36).s
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k;
+  // Ignore an accidental double-tap on the same button (steppers excepted, so quick counting still works)
+  if(!['step','bxn'].includes(a)){const now=Date.now();if(LT.el===t&&now-LT.t<400){LT.t=now;return}LT.el=t;LT.t=now}
   if(a==='hive'){F.hive=F.hive===v?null:v;hivePick();sync()}
   else if(a==='split'){F.hive=v;sync()}
   else if(a==='bxn'){const d=+t.dataset.d;if(d>0&&F.stack.length===0&&F.hive&&lastStack(F.hive).length){F.stack=lastStack(F.hive)}else if(d>0&&F.stack.length===0)F.stack=[{t:'br',r:null}];else if(d>0&&F.stack.length<7)F.stack.push({t:F.stack.length>=2?'hn':'br',r:null,c:null});else if(d<0&&F.stack.length)F.stack.pop();bxDraw()}
