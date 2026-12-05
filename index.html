@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hive Log</title>
+<meta name="theme-color" content="#2b1d0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hive Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Archivo:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field tool for gloved hands — plain, big, calm.
+   IDEA: the hive log board on the shed wall, made tappable: Q E B P H with + marks.
+   PICTURE: the form itself; hive history is a frame-like grid of honey cells.
+   COLOUR/TYPE: propolis brown bar, wax white ground, honey accent; Archivo titles, Atkinson Hyperlegible body.
+   LAYOUT: one column, sticky top status, bottom tab bar; stacks naturally on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf1,#15100a);--card:light-dark(#ffffff,#211910);--ink:light-dark(#22170c,#f6ead6);--mute:light-dark(#5a4632,#cdb89a);--line:light-dark(#d9c7a6,#4a3a26);--deep:light-dark(#2b1d0e,#0c0905);--honey:#f0a500;--honey2:light-dark(#fde9b8,#4a3510);--hink:#2a1a00;--bad:light-dark(#b42318,#ff7a66);--ok:light-dark(#2f6f2f,#8fd18f);--warn:light-dark(#9a5b00,#ffc163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,14px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.card>h2{font-size:20px;margin-bottom:10px}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--deep);color:#f6ead6;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.top .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.top h1{font-size:24px;color:var(--honey);display:flex;align-items:center;gap:8px}
+.pill{font-size:13px;border:1px solid #5a4329;border-radius:99px;padding:6px 11px;white-space:nowrap;display:flex;gap:6px;align-items:center;background:none;color:#f6ead6;min-height:36px}
+.dot{width:8px;height:8px;border-radius:50%;background:#8fd18f}.dot.off{background:#ff9f66}.dot.wait{background:var(--honey)}
+.banner{background:var(--honey2);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lnk{background:none;border:0;text-decoration:underline;padding:6px 0;font-size:14px}
+</style>
+<header class="top"><div class="wrap">
+  <h1><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M12 8l3 2v3l-3 2-3-2v-3z"/></svg>Hive Log</h1>
+  <button class="pill" data-a="gosync"><span class="dot" id="sdot"></span><span id="stext">Saved on phone</span></button>
+</div></header>
+
+<main class="wrap">
+<div class="banner" id="sampleBar" hidden><span>Sample entries copied from the Hive #1 and #2 boards (2021–22), filed under QV and QE for the demo. They never sync.</span><button class="lnk" data-a="clearsamples">Clear samples</button></div>
+
+<style>
+.view[hidden]{display:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl{display:flex;gap:10px;align-items:center;font-weight:700;margin:0 0 10px}
+.grp{font-size:13px;color:var(--mute);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.seg button,.step button,.tog{min-height:52px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:0 16px;font-weight:700}
+.chips.hv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chips.hv .chip{padding:0 4px;font-size:16px;white-space:nowrap}
+.chip.sm{min-height:44px;padding:0 13px;font-size:15px;font-weight:400}
+.chip[aria-pressed=true],.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:var(--hink)}
+.chip.sm[aria-pressed=true]{font-weight:700}
+.sw{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgb(0 0 0/.25);vertical-align:-3px;margin-right:6px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button{padding:0 4px;font-size:19px;letter-spacing:1px}
+.seg.txt button{font-size:15px;letter-spacing:0}
+.seg button.no[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.seg button.yes[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.rate{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.rate .lbl{margin:0}
+.state{font-size:12px;color:var(--mute);font-weight:400;display:block;white-space:nowrap}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0}
+.hrow .lbl{margin:0;gap:8px;font-size:17px;line-height:1.2}
+.hrow svg.i{width:24px;height:24px}
+.hrow .seg{grid-template-columns:repeat(2,92px)}
+.hrow .seg button{font-size:15px;min-height:48px;padding:0 2px}
+@media(max-width:420px){.hrow .lbl{font-size:16px}}
+@media(max-width:360px){.hrow .seg{grid-template-columns:repeat(2,80px)}.hrow .lbl{font-size:15px}}
+input[type=date],input[type=text],input[type=url],textarea,select{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
+textarea{min-height:96px;resize:vertical}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:52px;padding:0;font-size:24px}
+.step output{min-width:64px;text-align:center;font-weight:700;font-size:19px;white-space:nowrap}
+.acts{display:grid;gap:12px}
+.acts>div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.acts .lbl{margin:0}
+#acts>div,.oneline>div:not(.seg){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#acts .lbl,.oneline .lbl{font-size:16px;gap:8px;line-height:1.2}
+#acts .step,.oneline .step{gap:4px}#acts .step button,.oneline .step button{width:46px;min-height:46px;font-size:22px}#acts .step output,.oneline .step output{min-width:50px;font-size:17px}
+details.occ>summary{list-style:none;cursor:pointer;font-weight:700;font-family:Archivo;font-size:20px;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+details.occ>summary::-webkit-details-marker{display:none}
+details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.occ[open]>summary::after{content:"–"}
+.tog{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 12px;font-size:15px}
+.voice textarea{margin:8px 0}
+.vbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 16px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.main{background:var(--honey);border-color:var(--honey);color:var(--hink)}
+.btn.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.code{font-family:Archivo,system-ui;font-size:22px;letter-spacing:.5px;overflow-wrap:anywhere}
+.qage{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--honey2);font-size:15px;display:flex;gap:10px;align-items:center}
+.qage b{font-family:Archivo;font-size:18px}
+.qage.ok b{color:var(--ok)}.qage.warn b{color:var(--warn)}.qage.bad b{color:var(--bad)}
+.sub{font-size:14px;font-weight:700;color:var(--mute);margin:16px 0 8px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.th{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;background:var(--line);border:0;padding:0}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .x{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:16px;line-height:1}
+.savebar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgb(0 0 0/.12)}
+.savebar .btn.main{min-height:56px;padding:0 26px;font-size:18px;flex:none}
+.msg{font-size:14px;color:var(--ok);min-height:20px;margin-top:6px}
+@media(max-width:420px){.rate{grid-template-columns:96px minmax(0,1fr)}}
+</style>
+<section class="view" id="v-inspect">
+  <div class="card">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end">
+      <div><div class="lbl">Date</div><input type="date" id="fdate" style="padding:10px 8px"></div>
+      <div><div class="lbl">Who</div><div class="seg two txt" style="width:166px"><button data-a="who" data-v="Ben">Ben</button><button data-a="who" data-v="Naomi">Naomi</button></div></div>
+    </div>
+    <div class="lbl" style="margin-top:16px"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM3 4h18v4"/></svg>Hive</div>
+    <div id="hivePick"></div>
+    <div id="qageForm"></div>
+  </div>
+
+  <div class="card voice">
+    <div class="lbl"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Say it instead</div>
+    <div class="small mute" id="vhint">Tap the box, then the mic key on your iPhone keyboard and talk through the inspection. Then tap Fill form.</div>
+    <textarea id="vtext" placeholder="e.g. Queen Victoria nuc two. Saw the queen. Lots of eggs, brood plus plus, some pollen, honey low. Calm. Varroa clear, no foulbrood. Drones flying, bringing in orange pollen, clover flowering. Added two litres of syrup."></textarea>
+    <div class="vbtns">
+      <button class="btn" id="micBtn" data-a="mic" hidden><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span>Record</span></button>
+      <button class="btn main" data-a="parse">Fill form</button>
+      <button class="btn" id="aiBtn" data-a="ai" hidden>Fill with Claude</button>
+    </div>
+    <div class="msg" id="vmsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Every inspection</h2>
+    <div class="rate"><div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M3 19h18M4 16l-1-9 5 4 4-7 4 7 5-4-1 9z"/></svg>Queen right</div>
+      <div class="seg two txt"><button class="yes" data-a="q" data-v="yes">Yes</button><button class="no" data-a="q" data-v="no">No</button></div></div>
+    <div class="rate" id="evRow"><div class="lbl" style="font-weight:400;font-size:15px">How we know</div>
+      <div class="seg two txt"><button data-a="ev" data-v="seen">Saw the queen</button><button data-a="ev" data-v="eggs">Eggs only</button></div></div>
+    <div id="rates"></div>
+    <div class="rate"><div class="lbl"><svg class="i" viewBox="0 0 24 24" style="stroke-width:3.4"><path d="M5 5h0M12 5h0M19 5h0M5 12h0M12 12h0M19 12h0M5 19h0M19 19h0"/></svg>Laying</div>
+      <div class="seg three txt"><button data-a="lay" data-v="good">Good</button><button data-a="lay" data-v="patchy">Patchy</button><button class="no" data-a="lay" data-v="poor">Poor</button></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Health checks</h2>
+    <div class="small mute" style="margin-bottom:4px">Mark Clear when you've looked and found nothing, so the log shows the check was done.</div>
+    <div id="health"></div>
+    <div class="acts" style="margin-top:10px">
+      <div><button class="tog" data-a="tog" data-k="wash" style="flex:1 1 200px"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg>Alcohol wash done</button>
+      <div class="step" id="washStep"><span class="small mute">mites</span><button data-a="step" data-k="mites" data-d="-1">−</button><output id="o-mites"></output><button data-a="step" data-k="mites" data-d="1">+</button></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>What we did</h2>
+    <div class="acts" id="acts"></div>
+  </div>
+
+  <div class="card">
+    <details class="occ" id="occ"><summary>Queen events</summary>
+      <div class="acts oneline" style="margin-top:10px">
+        <div><div class="lbl">Queen cells seen</div><div class="step"><button data-a="step" data-k="qcSeen" data-d="-1">−</button><output id="o-qcSeen"></output><button data-a="step" data-k="qcSeen" data-d="1">+</button></div></div>
+        <div class="seg two txt" style="display:grid;width:100%"><button class="tog" data-a="tog" data-k="qcAdded">Queen cells added</button><button class="tog" data-a="tog" data-k="requeened">Requeened</button></div>
+      </div>
+      <div id="qdRow" hidden style="margin-top:12px">
+        <div class="lbl">New queen's date <span class="small mute" style="font-weight:400">starts her age counter</span></div>
+        <input type="date" id="fqdate">
+        <div class="seg three txt" style="margin-top:8px"><button data-a="qsrc" data-v="Introduced">Introduced</button><button data-a="qsrc" data-v="Emerged">Emerged</button><button data-a="qsrc" data-v="Mated">Mated</button></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Observations</h2>
+    <div class="sub" style="margin-top:0">Temperament</div>
+    <div class="seg txt" id="temper"></div>
+    <div class="sub">In the hive</div>
+    <div class="chips" id="obsChips"></div>
+    <div class="sub">Weather</div>
+    <div class="chips" id="wxChips"></div>
+    <div class="sub">What's flowering <span style="font-weight:400" id="floraHint"></span></div>
+    <div class="chips" id="floraChips"></div>
+    <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="floraNew" placeholder="Add another plant"><button class="btn" data-a="addflora">Add</button></div>
+    <div class="sub">Pollen coming in</div>
+    <div class="chips" id="pollenChips"></div>
+  </div>
+
+  <div class="card">
+    <h2>Photos</h2>
+    <div class="row">
+      <label class="btn main"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo<input type="file" accept="image/*" capture="environment" id="camIn" hidden></label>
+      <label class="btn">From library<input type="file" accept="image/*" multiple id="libIn" hidden></label>
+    </div>
+    <div class="thumbs" id="fphotos"></div>
+  </div>
+
+  <div class="card">
+    <h2>Comments</h2>
+    <textarea id="fnotes" placeholder="Anything else: box moves, what to do next time"></textarea>
+  </div>
+
+  <div class="savebar">
+    <div><div class="small mute" id="editing">Board code</div><div class="code" id="codePrev">—</div></div>
+    <button class="btn main" data-a="save">Save</button>
+  </div>
+  <div class="msg" id="smsg" style="text-align:center"></div>
+</section>
+
+<style>
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.hcard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px;display:flex;flex-direction:column;gap:3px}
+.hcard b{font-family:Archivo;font-size:18px}
+.hcard .code{font-size:16px}
+.flag{color:var(--bad);font-weight:700;font-size:13px}
+.qa{font-size:13px;font-weight:700}.qa.ok{color:var(--ok)}.qa.warn{color:var(--warn)}.qa.bad{color:var(--bad)}
+.heat{display:grid;gap:4px;margin:14px 0;font-size:13px}
+.heat .c{aspect-ratio:1;border-radius:5px;background:var(--line);display:grid;place-items:center;font-weight:700;font-size:12px}
+.heat .h{color:var(--mute);text-align:center;font-size:11px;line-height:1.1;align-self:end;padding-bottom:2px}
+.heat .k{font-weight:700;align-self:center;font-size:12px}
+.lv0{background:var(--line)!important;opacity:.55}.lv1{background:color-mix(in srgb,var(--honey) 35%,var(--card))!important}
+.lv2{background:color-mix(in srgb,var(--honey) 68%,var(--card))!important}.lv3{background:var(--honey)!important;color:var(--hink)}
+.qy{background:color-mix(in srgb,var(--ok) 30%,var(--card))!important}.qn,.dt{background:var(--bad)!important;color:#fff}
+.back{margin-top:14px}
+</style>
+<section class="view" id="v-hives" hidden>
+  <div id="hiveList"></div>
+  <div id="hiveDetail" hidden></div>
+</section>
+
+<style>
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+details.ent{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
+details.ent>summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px}
+details.ent>summary::-webkit-details-marker{display:none}
+details.ent .d{font-weight:700;white-space:nowrap}
+details.ent .body{padding:0 14px 14px;font-size:15px}
+details.ent .body div{margin:3px 0}
+.edrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.field{display:block;margin:10px 0}.field span{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.lb{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.9);display:grid;place-items:center;padding:16px}
+.lb img{max-width:100%;max-height:85vh;border-radius:8px}
+</style>
+<section class="view" id="v-log" hidden>
+  <div class="filters"><select id="fh"></select><select id="fw"><option value="">Ben &amp; Naomi</option><option>Ben</option><option>Naomi</option></select></div>
+  <div id="logList"></div>
+  <div class="card" id="setup">
+    <h2>Sync to Google Sheet</h2>
+    <div id="syncInfo" class="small" style="margin-bottom:8px"></div>
+    <label class="field"><span>Sheet web app URL</span><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label class="field"><span>Key</span><input type="text" id="cfgKey" placeholder="The key in your Apps Script" autocomplete="off"></label>
+    <div class="row"><button class="btn main" data-a="savecfg">Save and sync</button><button class="btn" data-a="sync">Sync now</button></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-a="csv">Copy all as CSV</button><span class="small mute" id="csvmsg"></span></div>
+  <textarea id="csvbox" hidden readonly style="margin-top:8px;font-size:12px"></textarea>
+</section>
+<style>
+.bm{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.bm th{font-size:12px;color:var(--mute);text-align:left;font-weight:700;padding:4px 4px 6px}
+.bm td{padding:9px 4px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bm td:first-child{font-family:Archivo;font-size:16px}
+.bm .pm{color:var(--mute);font-size:12px}
+.bm .mt{white-space:normal;line-height:1.2}
+.tl{margin-top:16px;display:grid;gap:10px}
+.tl .r{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;font-weight:700}
+.tl .bar{position:relative;height:22px;border-radius:6px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.tl .bar span{position:absolute;top:0;bottom:0}
+.s-egg{background:#fbe7a8}.s-lar{background:var(--honey)}.s-cap{background:#7a4b16}.s-ad{background:repeating-linear-gradient(135deg,#d9c7a6 0 5px,transparent 5px 9px)}
+.tl .ax{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;font-size:11px;color:var(--mute)}
+.tl .ax div{display:flex;justify-content:space-between}
+.key{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+.calc{display:grid;gap:8px;margin-top:10px}
+.calc .out{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:16px;margin-top:6px}
+.calc .out b{white-space:nowrap}
+.reads{margin:8px 0 0;padding-left:18px;font-size:15px}.reads li{margin:4px 0}
+</style>
+<section class="view" id="v-ref" hidden>
+  <div class="card">
+    <h2>Bee maths</h2>
+    <div class="small mute">Days counted from the egg being laid. ± is normal variation.</div>
+    <table class="bm"><thead><tr><th></th><th>Hatch</th><th>Capped</th><th>Emerges</th><th>Then</th></tr></thead><tbody>
+      <tr><td>Queen</td><td>3½</td><td>8 <span class="pm">±1</span></td><td>16 <span class="pm">±1</span></td><td class="mt">Laying<br>28 <span class="pm">±5</span></td></tr>
+      <tr><td>Worker</td><td>3½</td><td>9 <span class="pm">±1</span></td><td>20 <span class="pm">±1</span></td><td class="mt">Foraging<br>42 <span class="pm">±7</span></td></tr>
+      <tr><td>Drone</td><td>3½</td><td>10 <span class="pm">±1</span></td><td>24 <span class="pm">±1</span></td><td class="mt">Mating flights<br>38 <span class="pm">±5</span></td></tr>
+    </tbody></table>
+    <div class="tl" id="tl"></div>
+    <div class="key"><span><i class="s-egg"></i>Egg</span><span><i class="s-lar"></i>Open larva</span><span><i class="s-cap"></i>Capped</span><span><i class="s-ad"></i>Adult to milestone</span></div>
+    <div class="small mute" style="margin-top:8px">From the CA State Honeybee Foundation Bee Math ruler (bushfarms.com).</div>
+  </div>
+  <div class="card">
+    <h2>Queen timing</h2>
+    <div class="seg three txt" id="qcEv"><button data-a="qcev" data-v="0">Egg in cup</button><button data-a="qcev" data-v="8">Cell capped</button><button data-a="qcev" data-v="16">Queen emerged</button></div>
+    <div class="calc"><input type="date" id="qcDate"><div class="out" id="qcOut"></div></div>
+    <ul class="reads">
+      <li><b>Eggs seen:</b> a laying queen was there in the last 3 days.</li>
+      <li><b>Capped queen cell:</b> a virgin queen emerges in about 8 days.</li>
+      <li><b>Queen just emerged:</b> expect eggs in about 12 days, sometimes 1 to 2½ weeks.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<div class="lb" id="lb" hidden data-a="closelb"><img id="lbimg" alt=""></div>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{background:none;border:0;color:#e6d6bd;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700}
+.tabs button[aria-pressed=true]{color:var(--honey)}
+</style>
+<nav class="tabs">
+  <button data-a="tab" data-v="inspect"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Inspect</button>
+  <button data-a="tab" data-v="hives"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 4v8l-7 4-7-4V7z"/></svg>Hives</button>
+  <button data-a="tab" data-v="log"><svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Log</button>
+  <button data-a="tab" data-v="ref"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/></svg>Bee maths</button>
+</nav>
+
+<script>
+{
+/* Fill these in before deploying, or enter them on the Log tab of each phone. */
+const CONFIG={endpoint:'',key:''};
+
+const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=s=>{const[y,m,d]=s.split('-');return `${+d} ${MON[m-1]}${+y!==new Date().getFullYear()?' '+y.slice(2):''}`};
+const fm=s=>{const[y,m]=s.split('-');return `${MON[m-1]} ${y}`};
+const daysAgo=s=>{const[y,m,d]=s.split('-');return Math.round((new Date(new Date().toDateString())-new Date(y,m-1,d))/864e5)};
+const monthsSince=s=>{const[y,m,d]=s.split('-').map(Number),t=new Date();let n=(t.getFullYear()-y)*12+(t.getMonth()+1-m);if(t.getDate()<d)n--;return Math.max(0,n)};
+const IC={
+ e:'<path d="M12 3c-3.5 0-6 6-6 10a6 6 0 0012 0c0-4-2.5-10-6-10z"/>',
+ b:'<path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M12 8l3 2v3l-3 2-3-2v-3z"/>',
+ p:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><circle cx="12" cy="16" r="3"/>',
+ h:'<path d="M7 6h10M8 3h8v3M6 9a2 2 0 012-3h8a2 2 0 012 3v10a2 2 0 01-2 2H8a2 2 0 01-2-2z"/>',
+ syrup:'<path d="M12 3s-6 7-6 11a6 6 0 0012 0c0-4-6-11-6-11z"/>',
+ frame:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 8h16"/>',
+ box:'<path d="M3 8h18v12H3zM3 4h18v4"/>',
+ mite:'<ellipse cx="12" cy="13" rx="5" ry="6"/><path d="M4 9l3 2M20 9l-3 2M4 17l3-1M20 17l-3-1M9 5l1 2M15 5l-1 2"/>',
+ fb:'<path d="M12 12l5 3v5l-5 3-5-3v-5z"/><path d="M8 10c-1.2-1.3 1.2-2.4 0-3.8S9 3.6 8 2.5M12 9.5c-1.2-1.3 1.2-2.4 0-3.8s1-2.6 0-3.7M16 10c-1.2-1.3 1.2-2.4 0-3.8s1-2.6 0-3.7"/>',
+ cb:'<path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M9.2 10.3l1.6-1.8.9 1.1 1.4-1.2.9 1.6 1.2.4-.6 1.5.9 1.3-1.6.8-.4 1.4-1.3-.7-1.3.9-.6-1.5-1.4-.4.7-1.3z"/><circle cx="16.5" cy="9" r=".6"/><circle cx="8" cy="14.5" r=".6"/>',
+ crown:'<path d="M3 19h18M4 16l-1-9 5 4 4-7 4 7 5-4-1 9z"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24">${IC[k]}</svg>`;
+const RATES=[['e','Eggs'],['b','Brood'],['p','Pollen'],['h','Honey']];
+const HEALTH=[['varroa','Varroa','mite','Suspect'],['foulbrood','Foulbrood','fb','Suspect'],['chalk','Chalkbrood','cb','Detected']];
+const hword=k=>(HEALTH.find(h=>h[0]===k)||[])[3]||'Detected';
+const BASE=[['Queen Victoria',[['QV','Main'],['QV-N1','Nuc 1'],['QV-N2','Nuc 2'],['QV-N3','Nuc 3']]],['Queen Elizabeth',[['QE','Main'],['QE-N1','Nuc 1'],['QE-N2','Nuc 2'],['QE-N3','Nuc 3']]],['Swarms',[['S1','Swarm 1'],['S2','Swarm 2'],['S3','Swarm 3']]]];
+const STEPS=[['syrup','Sugar syrup','syrup',' L',.5],['framesAdded','Frames added','frame','',1],['broodMoved','Brood moved','b','',1],['boxes','Boxes +/−','box','',1]];
+const TEMPER=['Calm','Busy','Agitated','Defensive'];
+const OBS=['Drones flying','Drone brood','Excess pollen','Brood space tight','Swarm signs','Bearding','Robbing','Wax moth','Dead bees at entrance','Strong numbers','Low numbers'];
+const WX=['Sunny','Overcast','Windy','Cool','Warm','Showers'];
+const FLORA={1:['Blackberry','White clover','Eucalyptus','Thistle','Flatweed'],2:['Blackberry','White clover','Eucalyptus','Flatweed','Thistle'],3:['Flatweed','Eucalyptus','White clover','Ivy'],4:['Ivy','Flatweed','Eucalyptus'],5:['Gorse','Heath','Ivy'],6:['Gorse','Heath'],7:['Gorse','Wattle','Heath'],8:['Wattle','Gorse','Fruit blossom'],9:['Wattle','Fruit blossom','Dandelion','Willow','Gorse'],10:['Fruit blossom','Dandelion','Hawthorn','Broom'],11:['Hawthorn','Tea-tree','White clover','Dandelion','Bottlebrush'],12:['White clover','Tea-tree','Christmas bush','Blackberry','Eucalyptus']};
+const POLLEN=[['Yellow','#f2c230'],['Orange','#e8862a'],['Cream','#efe3c2'],['White','#fbfbf6'],['Grey','#9a9a94'],['Brown','#8a5a2b'],['Red','#c0392b'],['Green','#7f9a3a']];
+
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+const cfg=()=>({endpoint:S.cfg.endpoint||CONFIG.endpoint,key:S.cfg.key||CONFIG.key});
+const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const live=()=>S.entries.filter(r=>!r.deleted);
+const label=id=>{if(id==='QV')return'Queen Victoria';if(id==='QE')return'Queen Elizabeth';const c=S.hives.find(h=>h.id===id);if(c)return c.label;return id.replace('-N',' nuc ').replace(/^S(\d+)$/,'Swarm $1')};
+const allIds=()=>{const b=BASE.flatMap(g=>g[1].map(x=>x[0]));return [...new Set([...b,...S.hives.map(h=>h.id),...live().map(r=>r.hive)])]};
+
+const blank=()=>({id:null,kind:'insp',date:today(),hive:null,by:S.who,queen:null,queenEv:null,laying:null,temper:null,e:null,b:null,p:null,h:null,syrup:0,framesAdded:0,broodMoved:0,boxes:0,varroa:null,foulbrood:null,chalk:null,wash:false,mites:0,requeened:false,queenDate:'',queenSrc:'Introduced',qcAdded:false,qcSeen:0,obs:[],weather:[],flowering:[],pollenCol:[],notes:'',photos:[]});
+if(!S){S={who:'Ben',hives:[],entries:[],cfg:{}};S.entries=seed()}
+S.cfg=S.cfg||{};
+let F=blank(), adding=false, pendingDel=null, detailHive=null, SMP=null, DIC=null, SR=null, listening=false, syncing=false, settingQ=false;
+
+function queenInfo(hive){
+  const q=live().filter(r=>r.hive===hive&&r.queenDate).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0)).pop();
+  if(!q)return null;const m=monthsSince(q.queenDate);
+  return{date:q.queenDate,src:q.queenSrc||'Introduced',m,cls:m<12?'ok':m<24?'warn':'bad',txt:m<1?'under 1 month':m===1?'1 month':m+' months'};
+}
+function code(r){
+  if(r.kind==='queen')return`Queen ${(r.queenSrc||'').toLowerCase()} ${fm(r.queenDate)}`;
+  const P=v=>v==null?'':v===0?'−':'+'.repeat(v), o=[];
+  if(r.queen)o.push(r.queen==='no'?'Q−':r.queenEv==='eggs'?'Q+':'Q✓');
+  RATES.forEach(([k])=>{if(r[k]!=null)o.push(k.toUpperCase()+P(r[k]))});
+  if(r.laying&&r.laying!=='good')o.push(r.laying==='poor'?'poor laying':'patchy');
+  if(r.syrup)o.push(`↓${r.syrup}L SS`);
+  if(r.framesAdded)o.push(`↓${r.framesAdded} FR`);
+  if(r.broodMoved)o.push(`⇄${r.broodMoved} BR`);
+  if(r.boxes)o.push(r.boxes>0?`↓${r.boxes} box`:`↑${-r.boxes} box`);
+  if(r.qcSeen)o.push(`QC×${r.qcSeen}`);
+  if(r.qcAdded)o.push('+QC');if(r.requeened)o.push('requeened');
+  if(r.wash)o.push(`wash ${r.mites}`);
+  const hc=[['varroa','V'],['foulbrood','FB'],['chalk','CB']].filter(([k])=>r[k]==='clear').map(x=>x[1]);
+  if(hc.length)o.push(hc.join('/')+' clear');
+  if(r.varroa==='det')o.push('VARROA?');if(r.foulbrood==='det')o.push('FOULBROOD?');if(r.chalk==='det')o.push('CHALKBROOD!');
+  return o.join(' ')||'—';
+}
+
+/* ---------- photos ---------- */
+const mem=new Map();
+const dbp=new Promise(res=>{try{const q=indexedDB.open('hivelog',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
+async function putPhoto(id,data){mem.set(id,data);const db=await dbp;if(!db)return;try{await new Promise(r=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').put(data,id);t.oncomplete=r;t.onerror=r})}catch(e){}}
+async function getPhoto(id){if(mem.has(id))return mem.get(id);const db=await dbp;if(!db)return null;try{return await new Promise(r=>{const q=db.transaction('photos').objectStore('photos').get(id);q.onsuccess=()=>{if(q.result)mem.set(id,q.result);r(q.result||null)};q.onerror=()=>r(null)})}catch(e){return null}}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};img.onerror=rej;img.src=u})}
+const thumbHtml=(p,rm)=>`<button class="th" data-a="viewph" data-id="${esc(p.id)}" data-f="${esc(p.fileId||'')}"><img data-ph="${esc(p.id)}" data-f="${esc(p.fileId||'')}" alt="Inspection photo">${rm?`<span class="x" data-a="rmph" data-id="${esc(p.id)}">×</span>`:''}</button>`;
+async function fillThumbs(){for(const im of $$('img[data-ph]:not([src])')){const d=await getPhoto(im.dataset.ph);if(d)im.src=d;else if(/^[\w-]+$/.test(im.dataset.f))im.src=`https://drive.google.com/thumbnail?id=${im.dataset.f}&sz=w600`}}
+async function addFiles(files){for(const f of files){try{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await putPhoto(id,await shrink(f));F.photos.push({id})}catch(e){}}photosForm()}
+function photosForm(){$('#fphotos').innerHTML=F.photos.map(p=>thumbHtml(p,true)).join('');fillThumbs()}
+
+/* ---------- form ---------- */
+function buildForm(){
+  $('#rates').innerHTML=RATES.map(([k,n])=>`<div class="rate"><div class="lbl">${ic(k)}${n}</div><div class="seg">${[0,1,2,3].map(v=>`<button data-a="r" data-k="${k}" data-v="${v}" aria-label="${n} ${v}">${v?'+'.repeat(v):'−'}</button>`).join('')}</div></div>`).join('');
+  $('#health').innerHTML=HEALTH.map(([k,n,i,w])=>`<div class="hrow"><div class="lbl">${ic(i)}<span>${n}<span class="state" id="st-${k}"></span></span></div><div class="seg txt"><button class="yes" data-a="hc" data-k="${k}" data-v="clear">Clear</button><button class="no" data-a="hc" data-k="${k}" data-v="det">${w}</button></div></div>`).join('');
+  $('#acts').innerHTML=STEPS.map(([k,n,i])=>`<div><div class="lbl">${ic(i)}${n}</div><div class="step"><button data-a="step" data-k="${k}" data-d="-1" aria-label="less">−</button><output id="o-${k}"></output><button data-a="step" data-k="${k}" data-d="1" aria-label="more">+</button></div></div>`).join('');
+  $('#temper').innerHTML=TEMPER.map(t=>`<button data-a="temper" data-v="${t}">${t}</button>`).join('');
+  $('#obsChips').innerHTML=OBS.map(t=>`<button class="chip sm" data-a="multi" data-k="obs" data-v="${t}">${t}</button>`).join('');
+  $('#wxChips').innerHTML=WX.map(t=>`<button class="chip sm" data-a="multi" data-k="weather" data-v="${t}">${t}</button>`).join('');
+  $('#pollenChips').innerHTML=POLLEN.map(([t,c])=>`<button class="chip sm" data-a="multi" data-k="pollenCol" data-v="${t}"><span class="sw" style="background:${c}"></span>${t}</button>`).join('');
+}
+function floraChips(){
+  const m=+F.date.split('-')[1]||new Date().getMonth()+1, used=live().flatMap(r=>r.flowering||[]);
+  const list=[...new Set([...FLORA[m],...F.flowering,...used.filter(x=>!Object.values(FLORA).flat().includes(x))])];
+  $('#floraHint').textContent=`· common in ${MON[m-1]}`;
+  $('#floraChips').innerHTML=list.map(t=>`<button class="chip sm" data-a="multi" data-k="flowering" data-v="${esc(t)}">${esc(t)}</button>`).join('');
+}
+function hivePick(){
+  const ch=(id,t)=>`<button class="chip" data-a="hive" data-v="${esc(id)}">${esc(t)}</button>`;
+  const baseIds=BASE.flatMap(g=>g[1].map(x=>x[0])), others=allIds().filter(id=>!baseIds.includes(id));
+  let h=BASE.map(([g,l])=>`<div class="grp">${g}</div><div class="chips hv">${l.map(x=>ch(...x)).join('')}</div>`).join('');
+  h+=`<div class="grp">Other</div><div class="chips">${others.map(id=>ch(id,label(id))).join('')}<button class="chip" data-a="addhive">+ Add</button></div>`;
+  if(adding)h+=`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="newHive" placeholder="e.g. QV nuc 4 or Swarm 4"><button class="btn main" data-a="addok">Add</button></div>`;
+  $('#hivePick').innerHTML=h;
+}
+const press=(sel,fn)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',!!fn(b)));
+function sync(){
+  $('#fdate').value=F.date;$('#fqdate').value=F.queenDate||F.date;
+  press('[data-a=who]',b=>F.by===b.dataset.v);
+  press('[data-a=hive]',b=>F.hive===b.dataset.v);
+  press('[data-a=q]',b=>F.queen===b.dataset.v);
+  press('[data-a=ev]',b=>F.queenEv===b.dataset.v);
+  press('[data-a=lay]',b=>F.laying===b.dataset.v);
+  press('[data-a=temper]',b=>F.temper===b.dataset.v);
+  press('[data-a=r]',b=>F[b.dataset.k]===+b.dataset.v);
+  press('[data-a=hc]',b=>F[b.dataset.k]===b.dataset.v);
+  press('[data-a=tog]',b=>F[b.dataset.k]);
+  press('[data-a=qsrc]',b=>F.queenSrc===b.dataset.v);
+  press('[data-a=multi]',b=>F[b.dataset.k].includes(b.dataset.v));
+  HEALTH.forEach(([k])=>$('#st-'+k).textContent=F[k]==='clear'?'checked, clear':F[k]==='det'?(hword(k)==='Suspect'?'suspect, follow up':'detected'):'not checked');
+  $('#evRow').hidden=F.queen!=='yes';
+  STEPS.forEach(([k,,,u])=>{const v=F[k];$('#o-'+k).textContent=k==='boxes'?(v>0?'+'+v:v<0?'−'+(-v):'0'):v+(u||'')});
+  $('#o-qcSeen').textContent=F.qcSeen;$('#o-mites').textContent=F.mites;
+  $('#washStep').hidden=!F.wash;$('#qdRow').hidden=!F.requeened;
+  if(F.requeened||F.qcAdded||F.qcSeen)$('#occ').open=true;
+  $('#fnotes').value=F.notes;
+  const qi=F.hive&&queenInfo(F.hive);
+  $('#qageForm').innerHTML=!F.hive?'':qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen is <b>${qi.txt}</b> old · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded. Set it from this hive's page, or tick Requeened below.</span></div>`;
+  $('#codePrev').textContent=code(F);
+  $('#editing').textContent=(F.id?'Editing '+fd(F.date):F.hive?label(F.hive):'Pick a hive')+' · board code';
+  floraChips();press('[data-a=multi][data-k=flowering]',b=>F.flowering.includes(b.dataset.v));
+}
+
+/* ---------- voice parsing (works offline) ---------- */
+const NW={zero:0,no:0,none:0,one:1,a:1,an:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:.5,couple:2};
+const num=w=>w==null?null:isNaN(parseFloat(w))?(NW[w]??null):parseFloat(w);
+function rate(c){
+  if(/\b(no|none|nil|zero|not any|didn'?t see any)\b/.test(c))return 0;
+  if(/(\+\s*){3}|plus plus plus|\b(lots|heaps|plenty|loads|full|strong|excellent|three|3)\b/.test(c))return 3;
+  if(/(\+\s*){2}|plus plus|\b(good|some|moderate|medium|decent|ok|okay|fair|two|2)\b/.test(c))return 2;
+  if(/\+|\bplus\b|\b(little|few|bit|low|light|weak|small|one|1)\b/.test(c))return 1;
+  return null;
+}
+function parse(raw){
+  let t=' '+raw.toLowerCase().replace(/[’]/g,"'")+' ', n=0; const set=(k,v)=>{if(v!=null&&v!==F[k]){F[k]=v;n++}};
+  const add=(k,v)=>{if(!F[k].includes(v)){F[k]=[...F[k],v];n++}};
+  const ap=/queen victoria|\bq ?v\b/.test(t)?'QV':/queen elizabeth|\bq ?e\b/.test(t)?'QE':null;
+  const nm=t.match(/\b(?:nuc|nuke|nook|nuk|nucleus)\s*(\w+)/), sm=t.match(/\bswarm\s*(\w+)/);
+  if(sm&&num(sm[1]))set('hive','S'+num(sm[1]));
+  else if(ap)set('hive',nm&&num(nm[1])?`${ap}-N${num(nm[1])}`:ap);
+  if(/queenless|no queen|(didn'?t|did not|couldn'?t|could not) (see|find|spot) (the |a |any )?queen[^.]*(no eggs|and no eggs)|no sign of (the |a )?queen|not queen ?right/.test(t))set('queen','no');
+  else if(/(saw|spotted|found|seen) (the |her |a )?queen|queen (was |is )?(seen|spotted|sighted)/.test(t)){set('queen','yes');set('queenEv','seen')}
+  else if(/queen ?right|(didn'?t|did not) see (the |her )?queen/.test(t)){set('queen','yes');if(/\beggs\b/.test(t))set('queenEv','eggs')}
+  const bm=t.match(/(?:moved|swapped|transferred|added|put in)\s+(\w+)\s+(?:frames? of brood|brood frames?)/);
+  if(bm){set('broodMoved',num(bm[1]));t=t.replace(bm[0],' ')}
+  t.split(/[.,;!?]|\band\b|\bbut\b|\bthen\b|\bwith\b/).forEach(c=>{
+    if(/\bframes?\b|\bbox|\bsuper|\bsyrup|colou?r|\bbringing|\bcoming in|\bexcess|\bbound|foul|chalk/.test(c))return;
+    [['e',/\beggs?\b/],['b',/\bbrood\b/],['p',/\bpollen\b/],['h',/\b(honey|stores)\b/]].forEach(([k,re])=>{if(re.test(c))set(k,rate(c.replace(re,' ')))});
+  });
+  const sy=t.match(/(\d+(?:\.\d+)?|\w+)\s*(?:and a half\s*)?(?:litres?|liters?|l)\b[^.]*?syrup/)||t.match(/syrup[^.]*?(\d+(?:\.\d+)?|\w+)\s*(?:litres?|liters?)/);
+  if(sy)set('syrup',(num(sy[1])||0)+(/and a half/.test(sy[0])?.5:0));
+  const fr=t.match(/(?:added|put in|gave (?:them|it))[^.]*?\b(\w+)\s+(?:new\s+|empty\s+|foundation\s+|drawn\s+)*frames?\b(?! of brood)/);if(fr&&num(fr[1])!=null)set('framesAdded',num(fr[1]));
+  const ba=t.match(/(?:added|put on)\s+(a|an|one|two|\d)\s+(?:new\s+)?(?:brood\s+|honey\s+)?(?:box|super)/);if(ba)set('boxes',num(ba[1]));
+  const br=t.match(/(?:removed|took off|taken off|take off)\s+(a|an|one|two|\d)\s+(?:brood\s+|honey\s+)?(?:box|super)/);if(br)set('boxes',-num(br[1]));
+  const hc=(k,re)=>{const neg=new RegExp(`(no|clear of|free of|nil|zero|without) (sign of |signs of |any )?${re}|${re}[^.]{0,12}(clear|free|none|negative|not seen)`);
+    if(neg.test(t))set(k,'clear');else if(new RegExp(re).test(t))set(k,'det')};
+  hc('varroa','(varroa|mites?)');hc('foulbrood','(foul ?brood|afb|efb)');hc('chalk','(chalk ?brood)');
+  if(/alcohol wash|mite wash|sugar shake/.test(t)){set('wash',true);const m=t.match(/(\w+)\s+mites?/);if(m&&num(m[1])!=null){set('mites',num(m[1]));set('varroa',num(m[1])===0?'clear':'det')}}
+  if(/requeen|new queen|introduced (a |the )?queen/.test(t))set('requeened',true);
+  if(/(added|put in|gave (them|it))[^.]*queen cells?/.test(t))set('qcAdded',true);
+  else{const q=t.match(/(\w+)\s+queen cells?/);if(q)set('qcSeen',num(q[1])??1)}
+  if(/poor(ly)? lay|laying poorly|bad laying/.test(t))set('laying','poor');
+  else if(/patchy|spotty|gappy/.test(t))set('laying','patchy');
+  else if(/(good|solid|tight|great|nice) (laying|pattern|brood pattern)|laying well/.test(t))set('laying','good');
+  if(/defensive|aggressive|stingy|hot hive/.test(t))set('temper','Defensive');else if(/agitated|cranky|angry|testy|grumpy/.test(t))set('temper','Agitated');else if(/\bcalm|gentle|placid/.test(t))set('temper','Calm');else if(/\bbusy\b/.test(t))set('temper','Busy');
+  [[/drones? (flying|about|around|out)|lots of drones/,'Drones flying'],[/drone (brood|cells)/,'Drone brood'],[/(excess|excessive|heaps of|lots of) pollen|pollen ?bound/,'Excess pollen'],[/swarm(ing)? (signs|cells|preparation)|preparing to swarm/,'Swarm signs'],[/beard/,'Bearding'],[/robbing/,'Robbing'],[/wax moth/,'Wax moth'],[/dead bees/,'Dead bees at entrance'],[/(strong|lots of bees|good numbers|booming)/,'Strong numbers'],[/(weak|low numbers|small colony|few bees)/,'Low numbers'],[/(tight|short of|running out of) (space|room)/,'Brood space tight']].forEach(([re,v])=>{if(re.test(t))add('obs',v)});
+  [[/sunny|fine day|clear sky/,'Sunny'],[/overcast|cloudy/,'Overcast'],[/windy|wind/,'Windy'],[/\bcool|\bcold/,'Cool'],[/\bwarm|\bhot day/,'Warm'],[/showers|rain/,'Showers']].forEach(([re,v])=>{if(re.test(t))add('weather',v)});
+  POLLEN.forEach(([c])=>{if(new RegExp(`\\b${c.toLowerCase()}${c==='Grey'?'|\\bgray':''}\\b[^.]{0,20}pollen|pollen[^.]{0,12}\\b${c.toLowerCase()}\\b`).test(t))add('pollenCol',c)});
+  const plants=[...new Set([...Object.values(FLORA).flat(),...live().flatMap(r=>r.flowering||[]),'Manuka','Leatherwood','Canola','Lavender','Rosemary','Apple blossom','Clover'])];
+  plants.forEach(p=>{const w=p.toLowerCase().replace('-',' ?-?');if(new RegExp(`\\b${w}`).test(t.replace(/tea tree/g,'tea-tree')))add('flowering',p==='Clover'?'White clover':p)});
+  if(/\bgums?\b|eucalypt/.test(t))add('flowering','Eucalyptus');
+  return n;
+}
+function addNotes(txt){if(txt&&!F.notes.includes(txt.trim()))F.notes=(F.notes?F.notes+'\n':'')+txt.trim()}
+async function aiFill(){
+  const txt=$('#vtext').value.trim();if(!txt||!SMP)return;
+  $('#vmsg').textContent='Asking Claude…';
+  const prompt=`Fill a beehive inspection form from a beekeeper's spoken notes. Return ONLY a JSON object, using null for anything not mentioned. Keys: hive (one of ${allIds().join(', ')}; QV = Queen Victoria, QE = Queen Elizabeth, QV-N2 = Queen Victoria nuc 2, S1 = swarm 1), queen ("yes"|"no"), queenEv ("seen" if the queen herself was seen, "eggs" if only eggs showed she is there), laying ("good"|"patchy"|"poor"), temper (one of ${TEMPER.join(', ')}), e, b, p, h (eggs, brood, pollen, honey stores; integer 0-3, 0 = none, 3 = lots), syrup (litres of sugar syrup added), framesAdded, broodMoved, boxes (added positive, removed negative), varroa, foulbrood, chalk (each "clear" if checked and nothing seen, "det" if signs were seen or suspected), wash (alcohol wash done, boolean), mites (count), requeened, qcAdded (booleans), qcSeen (integer), obs (array from: ${OBS.join(', ')}), weather (array from: ${WX.join(', ')}), flowering (array of plant names in Title case), pollenCol (array from: ${POLLEN.map(p=>p[0]).join(', ')}), notes (one or two plain sentences for anything not captured, else null).\n\nNotes:\n${txt}`;
+  try{const v=await SMP.json(prompt,{modelTier:'quick'});let n=0;
+    Object.keys(blank()).forEach(k=>{if(!['id','kind','date','by','notes','photos','queenDate','queenSrc'].includes(k)&&v&&v[k]!=null&&!(Array.isArray(v[k])&&!v[k].length)){F[k]=v[k];n++}});
+    if(F.hive&&!allIds().includes(F.hive)){S.hives.push({id:F.hive,label:label(F.hive)});hivePick()}
+    addNotes(v&&v.notes?v.notes:txt);sync();$('#vmsg').textContent=`Claude filled ${n} fields — check, then Save.`}
+  catch(e){$('#vmsg').textContent=e&&e.code==='not_granted'?'Claude not available here — use Fill form.':'Could not reach Claude — Fill form works offline.';if(e&&e.code==='not_granted')$('#aiBtn').hidden=true}
+}
+
+/* ---------- Google Sheet sync ---------- */
+async function syncNow(){
+  const c=cfg();if(!c.endpoint||syncing){status();return}
+  if(!navigator.onLine){status();return}
+  syncing=true;status();
+  try{
+    for(const r of S.entries.filter(x=>x.dirty&&!x.sample)){
+      const photos=[];for(const p of r.photos||[]){if(p.fileId)photos.push({id:p.id,fileId:p.fileId});else{const d=await getPhoto(p.id);photos.push({id:p.id,data:d?d.split(',')[1]:null})}}
+      const en={...r,photos,code:code(r)};delete en.dirty;
+      const res=await fetch(c.endpoint,{method:'POST',body:JSON.stringify({key:c.key,entries:[en]})}).then(x=>x.json());
+      if(!res.ok)throw new Error(res.error||'Sheet refused the entry');
+      const back=(res.results&&res.results[0]&&res.results[0].photos)||[];
+      r.photos=(r.photos||[]).map(p=>({...p,fileId:p.fileId||(back.find(q=>q.id===p.id)||{}).fileId}));r.dirty=false;store();
+    }
+    const g=await fetch(c.endpoint+'?key='+encodeURIComponent(c.key)).then(x=>x.json());
+    if(!g.ok)throw new Error(g.error||'Sheet refused the request');
+    const m=new Map(S.entries.map(r=>[r.id,r]));
+    g.entries.forEach(se=>{const l=m.get(se.id);if(!l||!l.dirty)m.set(se.id,{...se,photos:(se.photos||[]).map(p=>({id:p.id,fileId:p.fileId})),dirty:false})});
+    S.entries=[...m.values()];S.lastSync=Date.now();S.syncErr='';store();
+  }catch(e){S.syncErr=/fetch|network|load/i.test(String(e))?'Could not reach the Sheet. Check the URL, or you may be offline (sync also cannot run inside Claude’s preview).':String(e.message||e);store()}
+  finally{syncing=false;refresh()}
+}
+function status(){
+  const q=S.entries.filter(r=>r.dirty&&!r.sample).length,on=navigator.onLine,c=cfg();
+  $('#sdot').className='dot'+(!on?' off':q||syncing?' wait':'');
+  $('#stext').textContent=syncing?'Syncing…':!on?`Offline${q?` · ${q} waiting`:''}`:!c.endpoint?(q?`${q} on phone · set up sync`:'Set up sync'):q?`${q} to sync`:'Synced';
+  $('#sampleBar').hidden=!S.entries.some(r=>r.sample);
+  const si=$('#syncInfo');if(si)si.innerHTML=(c.endpoint?`<div>${S.lastSync?'Last synced '+esc(new Date(S.lastSync).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):'Not synced yet'}${q?` · ${q} waiting`:''}</div>`:'<div class="mute">Paste the web app URL and key from your Google Apps Script (see the setup guide). Each phone needs this once.</div>')+(S.syncErr?`<div style="color:var(--bad)">${esc(S.syncErr)}</div>`:'');
+}
+
+/* ---------- hives & log ---------- */
+const byHive=id=>live().filter(r=>r.hive===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0));
+function hives(){
+  $('#hiveList').innerHTML=`<div class="hgrid">${allIds().map(id=>{const l=byHive(id).filter(r=>r.kind!=='queen'),last=l[l.length-1],lq=[...l].reverse().find(r=>r.queen),qi=queenInfo(id),recent=l.slice(-3);
+    return `<button class="hcard" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.txt}</span>`:''}${lq&&lq.queen==='no'?'<span class="flag">Not queen right</span>':''}${recent.some(r=>r.varroa==='det'||r.foulbrood==='det'||r.chalk==='det')?'<span class="flag">Disease flagged recently</span>':''}</button>`}).join('')}</div>`;
+}
+function detail(id){
+  const all=byHive(id),l=all.filter(r=>r.kind!=='queen'),ch=l.filter(r=>r.queen||RATES.some(([k])=>r[k]!=null)||HEALTH.some(([k])=>r[k])).slice(-10),n=ch.length,qi=queenInfo(id);
+  let heat='';
+  if(n){heat=`<div class="heat" style="grid-template-columns:70px repeat(${n},minmax(0,1fr))"><span></span>${ch.map(r=>`<span class="h">${fd(r.date).replace(' ','<br>')}</span>`).join('')}`;
+    heat+=`<span class="k">Queen</span>`+ch.map(r=>`<span class="c ${r.queen==='yes'?'qy':r.queen==='no'?'qn':''}">${r.queen==='yes'?(r.queenEv==='eggs'?'+':'✓'):r.queen==='no'?'✗':''}</span>`).join('');
+    RATES.forEach(([k,nm])=>{heat+=`<span class="k">${nm}</span>`+ch.map(r=>`<span class="c ${r[k]!=null?'lv'+r[k]:''}">${r[k]==null?'':r[k]===0?'−':'+'.repeat(r[k])}</span>`).join('')});
+    heat+=`<span class="k">Health</span>`+ch.map(r=>{const v=HEALTH.map(([k])=>r[k]);return `<span class="c ${v.includes('det')?'dt':v.includes('clear')?'qy':''}">${v.includes('det')?'!':v.includes('clear')?'✓':''}</span>`}).join('');
+    heat+='</div><div class="small mute">Queen: ✓ seen, + eggs only, ✗ not queen right. Health: ✓ checked and clear, ! suspect or detected.</div>'}
+  const tot=l.reduce((a,r)=>a+(+r.syrup||0),0),photos=l.flatMap(r=>r.photos||[]);
+  const qhtml=qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen <b>${qi.txt}</b> · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded yet.</span></div>`;
+  const qset=settingQ?`<div style="margin-top:10px"><div class="lbl">Current queen's date</div><input type="date" id="qsetDate" value="${today()}"><div class="seg three txt" style="margin-top:8px">${['Introduced','Emerged','Mated'].map(s=>`<button data-a="qsetsrc" data-v="${s}" aria-pressed="${F.queenSrc===s}">${s}</button>`).join('')}</div><button class="btn main" style="margin-top:8px" data-a="qsetok" data-v="${esc(id)}">Save queen date</button></div>`:`<button class="lnk" data-a="qset">${qi?'Change':'Set'} the current queen's date</button>`;
+  $('#hiveDetail').innerHTML=`<button class="btn back" data-a="backhives">← All hives</button><div class="card"><h2 style="font-size:28px">${esc(label(id))}</h2><div class="small mute">${l.length} entries${tot?` · ${tot} L syrup fed in total`:''}</div>${qhtml}${qset}${heat||'<p class="mute">No checks recorded yet.</p>'}<button class="btn main" style="margin-top:10px" data-a="newfor" data-v="${esc(id)}">Inspect this hive</button>${photos.length?`<div class="sub">Photos</div><div class="thumbs">${photos.slice(-12).reverse().map(p=>thumbHtml(p)).join('')}</div>`:''}</div>${[...all].reverse().map(entry).join('')}`;
+  fillThumbs();
+}
+function entry(r){
+  const line=(t,v)=>v&&(!Array.isArray(v)||v.length)?`<div><span class="mute">${t}:</span> ${esc(Array.isArray(v)?v.join(', '):v)}</div>`:'';
+  const hc=HEALTH.filter(([k])=>r[k]).map(([k,n])=>`${n} ${r[k]==='det'?(hword(k)==='Suspect'?'SUSPECT, follow up':'DETECTED'):'clear'}`).join(', ');
+  return `<details class="ent"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="code" style="font-size:16px">${esc(code(r))}</span></span></summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}`):''}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow">${r.kind==='queen'?'':`<button class="btn" data-a="edit" data-v="${esc(r.id)}">Edit</button>`}<button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
+}
+function log(){
+  const h=$('#fh').value,w=$('#fw').value;
+  $('#fh').innerHTML='<option value="">All hives</option>'+allIds().map(id=>`<option value="${esc(id)}">${esc(label(id))}</option>`).join('');$('#fh').value=h;
+  const l=live().filter(r=>(!h||r.hive===h)&&(!w||r.by===w)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.saved||0)-(a.saved||0));
+  $('#logList').innerHTML=l.length?l.slice(0,150).map(entry).join(''):'<p class="mute" style="margin-top:16px">No entries match.</p>';
+  $('#cfgUrl').value=cfg().endpoint;$('#cfgKey').value=cfg().key;
+}
+function show(v){
+  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  press('[data-a=tab]',b=>b.dataset.v===v);
+  if(v==='hives'){$('#hiveList').hidden=!!detailHive;$('#hiveDetail').hidden=!detailHive;detailHive?detail(detailHive):hives()}
+  if(v==='log')log();
+  if(v==='ref')refView();
+  status();window.scrollTo(0,0);
+}
+function refresh(){const v=document.querySelector('.view:not([hidden])').id.slice(2);if(v==='hives'){detailHive?detail(detailHive):hives()}else if(v==='log'){const y=scrollY;log();scrollTo(0,y)}else{hivePick();sync()}status()}
+function newId(){return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k;
+  if(a==='hive'){F.hive=F.hive===v?null:v;sync()}
+  else if(a==='addhive'){adding=!adding;hivePick();sync();if(adding)$('#newHive').focus()}
+  else if(a==='addok'){const x=$('#newHive').value.trim();if(x){const id=x.toUpperCase().replace(/\s+/g,'-');if(!allIds().includes(id))S.hives.push({id,label:x});F.hive=id;adding=false;store();hivePick();sync()}}
+  else if(a==='who'){F.by=S.who=v;store();sync()}
+  else if(a==='q'){F.queen=F.queen===v?null:v;if(F.queen!=='yes')F.queenEv=null;sync()}
+  else if(a==='ev'||a==='lay'||a==='temper'||a==='qsrc'){const f={ev:'queenEv',lay:'laying',temper:'temper',qsrc:'queenSrc'}[a];F[f]=F[f]===v&&a!=='qsrc'?null:v;sync()}
+  else if(a==='r'){F[k]=F[k]===+v?null:+v;sync()}
+  else if(a==='hc'){F[k]=F[k]===v?null:v;sync()}
+  else if(a==='multi'){F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v];sync()}
+  else if(a==='addflora'){const x=$('#floraNew').value.trim();if(x){const n=x[0].toUpperCase()+x.slice(1);if(!F.flowering.includes(n))F.flowering.push(n);$('#floraNew').value='';sync()}}
+  else if(a==='tog'){F[k]=!F[k];if(k==='requeened'&&F.requeened&&!F.queenDate)F.queenDate=F.date;sync()}
+  else if(a==='step'){const st=STEPS.find(s=>s[0]===k),d=(+t.dataset.d)*(st?st[4]:1);F[k]=Math.round((F[k]+d)*10)/10;if(k!=='boxes'&&F[k]<0)F[k]=0;if(k==='mites'&&F.wash)F.varroa=F.mites>0?'det':'clear';sync()}
+  else if(a==='rmph'){e.stopPropagation();F.photos=F.photos.filter(p=>p.id!==t.dataset.id);photosForm()}
+  else if(a==='viewph'){const im=t.querySelector('img');if(im&&im.src){$('#lbimg').src=im.src.replace('sz=w600','sz=w1600');$('#lb').hidden=false}}
+  else if(a==='closelb'){$('#lb').hidden=true}
+  else if(a==='parse'){F.notes=$('#fnotes').value;const txt=$('#vtext').value.trim();if(!txt){$('#vmsg').textContent='Say or type your notes first.';return}const n=parse(txt);if(F.hive&&!allIds().includes(F.hive))S.hives.push({id:F.hive,label:label(F.hive)});addNotes(txt);hivePick();sync();$('#vmsg').textContent=n?`Filled ${n} fields — check, then Save.`:'Nothing recognised — notes added to comments.'}
+  else if(a==='ai'){F.notes=$('#fnotes').value;aiFill()}
+  else if(a==='mic'){toggleMic()}
+  else if(a==='save'){F.date=$('#fdate').value||today();F.notes=$('#fnotes').value.trim();if(F.requeened)F.queenDate=$('#fqdate').value||F.date;else{F.queenDate='';}
+    if(!F.hive){$('#smsg').style.color='var(--bad)';$('#smsg').textContent='Pick a hive first.';window.scrollTo(0,0);return}
+    const r={...F,dirty:true,saved:Date.now()};delete r.sample;
+    if(r.id){S.entries=S.entries.map(x=>x.id===r.id?r:x)}else{r.id=newId();S.entries.push(r)}
+    store();$('#smsg').style.color='var(--ok)';$('#smsg').textContent=`Saved ${label(r.hive)} · ${fd(r.date)}`;
+    F=blank();F.date=r.date;$('#vtext').value='';$('#vmsg').textContent='';$('#occ').open=false;sync();photosForm();status();window.scrollTo(0,0);syncNow()}
+  else if(a==='tab'){if(v==='hives'){detailHive=null;settingQ=false}show(v)}
+  else if(a==='openhive'){detailHive=v;settingQ=false;show('hives')}
+  else if(a==='backhives'){detailHive=null;show('hives')}
+  else if(a==='newfor'){F=blank();F.hive=v;sync();photosForm();show('inspect')}
+  else if(a==='qset'){settingQ=true;F.queenSrc='Introduced';detail(detailHive)}
+  else if(a==='qsetsrc'){F.queenSrc=v;press('[data-a=qsetsrc]',b=>b.dataset.v===v)}
+  else if(a==='qsetok'){const d=$('#qsetDate').value||today();S.entries.push({...blank(),id:newId(),kind:'queen',hive:v,date:today(),queenDate:d,queenSrc:F.queenSrc,notes:'Queen date recorded',dirty:true,saved:Date.now()});settingQ=false;F.queenSrc='Introduced';store();detail(v);syncNow()}
+  else if(a==='edit'){const r=S.entries.find(x=>x.id===v);if(r){F={...blank(),...r,photos:[...(r.photos||[])]};delete F.dirty;sync();photosForm();show('inspect')}}
+  else if(a==='del'){if(pendingDel===v){const r=S.entries.find(x=>x.id===v);if(r){if(r.sample)S.entries=S.entries.filter(x=>x!==r);else{r.deleted=true;r.dirty=true;r.saved=Date.now()}}pendingDel=null;store();refresh();syncNow()}else{pendingDel=v;refresh();const d=document.querySelector(`[data-a=del][data-v="${CSS.escape(v)}"]`);if(d)d.closest('details').open=true}}
+  else if(a==='clearsamples'){S.entries=S.entries.filter(r=>!r.sample);store();refresh()}
+  else if(a==='gosync'){detailHive=null;show('log');$('#setup').scrollIntoView();syncNow()}
+  else if(a==='savecfg'){S.cfg={endpoint:$('#cfgUrl').value.trim(),key:$('#cfgKey').value.trim()};S.syncErr='';store();syncNow()}
+  else if(a==='sync'){syncNow()}
+  else if(a==='csv'){const cols=['date','hive','by','queen','queenEv','e','b','p','h','laying','temper','varroa','foulbrood','chalk','wash','mites','syrup','framesAdded','broodMoved','boxes','qcSeen','qcAdded','requeened','queenDate','queenSrc','obs','weather','flowering','pollenCol','notes'];
+    const q=x=>{x=Array.isArray(x)?x.join('; '):String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+    const csv=[cols.join(','),...live().filter(r=>r.kind!=='queen').sort((a,b)=>a.date<b.date?-1:1).map(r=>cols.map(c=>q(c==='hive'?label(r.hive):r[c])).join(','))].join('\n');
+    const box=$('#csvbox');box.value=csv;
+    navigator.clipboard.writeText(csv).then(()=>{$('#csvmsg').textContent='Copied.'},()=>{box.hidden=false;box.select();$('#csvmsg').textContent='Select all and copy from the box below.'})}
+});
+$('#fdate').addEventListener('change',e=>{F.date=e.target.value;sync()});
+$('#fqdate').addEventListener('change',e=>{F.queenDate=e.target.value});
+$('#fnotes').addEventListener('input',e=>{F.notes=e.target.value});
+$('#camIn').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+$('#libIn').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+$('#fh').addEventListener('change',log);$('#fw').addEventListener('change',log);
+addEventListener('online',syncNow);addEventListener('offline',status);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+
+/* ---------- voice capture ---------- */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function toggleMic(){
+  const b=$('#micBtn'),setUI=on=>{listening=on;b.classList.toggle('rec',on);b.querySelector('span').textContent=on?'Stop':'Record'};
+  const append=txt=>{const v=$('#vtext');v.value=(v.value?v.value+' ':'')+txt};
+  if(DIC){if(listening)DIC.stop().catch(()=>{});else DIC.start().catch(err=>{if(err&&err.code==='not_granted')b.hidden=true});return}
+  if(!SRC)return;
+  if(listening&&SR){SR.stop();return}
+  SR=new SRC();SR.lang='en-AU';SR.continuous=true;SR.interimResults=false;
+  SR.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)append(ev.results[i][0].transcript.trim())};
+  SR.onend=()=>setUI(false);SR.onerror=()=>setUI(false);
+  try{SR.start();setUI(true)}catch(err){setUI(false)}
+}
+if(SRC&&window.self===window.top){$('#micBtn').hidden=false;$('#vhint').textContent='Tap Record and talk through the inspection (or use the keyboard mic). Then tap Fill form.'}
+
+
+/* ---------- bee maths ---------- */
+let qcEv=8;
+function refView(){
+  const C=[['Queen',8,16,28,5],['Worker',9,20,42,7],['Drone',10,24,38,5]],M=50,pc=v=>(v/M*100).toFixed(2)+'%';
+  $('#tl').innerHTML=C.map(([n,c,e,m,pm])=>`<div class="r"><span>${n}</span><div class="bar"><span class="s-egg" style="left:0;width:${pc(3.5)}"></span><span class="s-lar" style="left:${pc(3.5)};width:${pc(c-3.5)}"></span><span class="s-cap" style="left:${pc(c)};width:${pc(e-c)}"></span><span class="s-ad" style="left:${pc(e)};width:${pc(m-e)}"></span></div></div>`).join('')+`<div class="ax"><span></span><div>${[0,10,20,30,40,50].map(d=>`<span>${d}</span>`).join('')}</div></div>`;
+  if(!$('#qcDate').value)$('#qcDate').value=today();qcCalc();
+}
+function qcCalc(){
+  press('[data-a=qcev]',b=>+b.dataset.v===qcEv);
+  const v=$('#qcDate').value||today(),[y,m,d]=v.split('-').map(Number),egg=new Date(y,m-1,d-qcEv);
+  const at=n=>{const x=new Date(egg);x.setDate(x.getDate()+n);return x.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}).replace(',','')};
+  const rows=[];
+  if(qcEv<8)rows.push(['Capped',`${at(8)} <span class="mute">(±1 day)</span>`]);
+  if(qcEv<16)rows.push(['Emerges',`${at(16)} <span class="mute">(±1 day)</span>`]);
+  rows.push(['Laying',`${at(28)}<br><span class="mute" style="font-size:14px;white-space:nowrap">(${at(23)} – ${at(33)})</span>`]);
+  $('#qcOut').innerHTML=rows.map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
+}
+$('#qcDate').addEventListener('change',qcCalc);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a=qcev]');if(t){qcEv=+t.dataset.v;qcCalc()}});
+
+function seed(){
+  const R=[],E=(hive,date,q,e,b,p,h,x={})=>R.push({...blank(),id:'s'+R.length,hive,date,by:'Naomi',queen:q,e,b,p,h,...x,sample:true});
+  E('QV','2021-12-02','yes',2,3,2,1);E('QV','2021-12-18','yes',2,3,3,2);
+  E('QV','2021-12-28','yes',2,3,3,2,{notes:'Box 5 honey +++, 4 frames ready to extract.'});
+  E('QV','2022-01-03','yes',2,3,3,null,{notes:'Box 5 extracted.'});
+  E('QV','2022-01-16','yes',1,2,3,3,{laying:'poor',notes:'Poor laying in boxes 1 and 2.'});
+  E('QV','2022-02-19','no',0,1,null,2,{notes:'Brood all capped, about 1 box. Consider merging?'});
+  E('QV','2022-02-27','no',0,0,null,null,{qcSeen:6,notes:'Queen cells, lots! Box 4. Reduced to 2 brood boxes.'});
+  E('QV','2022-03-14','no',0,0,null,1,{broodMoved:2,notes:'Boxes 3, 4, 5. Fed syrup, added 2 brood frames.'});
+  E('QV','2022-05-05','yes',2,2,2,3,{notes:'Packed down to 3 boxes: 2 brood + 1 honey.'});
+  E('QV','2022-09-13','yes',3,2,3,2,{queenEv:'eggs',notes:'Box 2 down, box 1 up.'});
+  E('QV','2022-09-19',null,null,null,null,null,{syrup:5,framesAdded:4,boxes:1,notes:'Box 3: 2½ frames brood + eggs, 3 honey. Added 1 box of empty frames.'});
+  E('QV','2022-09-30','yes',2,3,3,3,{framesAdded:3,notes:'Boxes 1, 2 and half of 3 = brood frames.'});
+  E('QV','2022-10-02',null,null,null,null,null,{syrup:5});
+  E('QV','2022-10-08','yes',2,2,2,2,{queenEv:'seen',notes:'Boxes 1–3 brood, box 4 70% honey, box 5 has 6 empty frames.'});
+  E('QV','2022-10-10',null,null,null,null,null,{syrup:5});
+  E('QE','2021-12-04','yes',0,1,null,null,{framesAdded:2});E('QE','2021-12-12','yes',1,null,2,2,{notes:'Sugar syrup ×2.'});
+  E('QE','2021-12-18','yes',2,2,null,3);E('QE','2021-12-28','yes',3,3,null,2);
+  E('QE','2022-01-03','yes',3,3,2,2,{queenEv:'seen',notes:'Queen marked. Brood moved up to box 4.'});
+  E('QE','2022-01-16','yes',1,2,2,2);E('QE','2022-02-17','yes',1,2,2,2,{notes:'New base and lid.'});
+  E('QE','2022-05-05','yes',1,1,1,3,{notes:'Packed down to 1 brood box + 2 honey.'});
+  E('QE','2022-09-13','yes',1,3,3,1);E('QE','2022-09-19',null,null,null,null,null,{syrup:5,notes:'Box 3: 1 frame honey.'});
+  E('QE','2022-09-30','yes',2,3,2,2,{notes:'Box 3: 7 frames syrup and honey. Empty frames into box 4.'});
+  E('QE','2022-10-02',null,null,null,null,null,{syrup:5});
+  E('QE','2022-10-08','yes',3,3,2,3,{laying:'good',notes:'2½ boxes of brood. Box 4 honey, box 5 honey + empty frames.'});
+  E('QE','2022-10-10',null,null,null,null,null,{syrup:5});
+  return R;
+}
+
+buildForm();hivePick();sync();photosForm();show('inspect');store();syncNow();
+try{if('serviceWorker' in navigator&&window.self===window.top&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+/* ---------- optional Claude helpers (only inside Claude; hidden elsewhere) ---------- */
+if(window.claude&&window.claude.use){
+  window.claude.use('sample').then(s=>{if(s){SMP=s;$('#aiBtn').hidden=false}}).catch(()=>{});
+  window.claude.use('dictation').then(d=>{if(!d)return;DIC=d;const b=$('#micBtn');b.hidden=false;$('#vhint').textContent='Tap Record and talk through the inspection, or type. Then tap Fill form.';
+    d.onFinal(({text})=>{const v=$('#vtext');v.value=(v.value?v.value+' ':'')+text});
+    d.onState(({state})=>{listening=state==='listening';b.classList.toggle('rec',listening);b.querySelector('span').textContent=listening?'Stop':'Record'})}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
