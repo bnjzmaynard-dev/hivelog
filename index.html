@@ -76,7 +76,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .bx .seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}.bx .seg.five button{font-size:13px}
 .bx .seg button.brd[aria-pressed=true]{background:#7a4b16;border-color:#7a4b16;color:#fff}
 .bxsum{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--honey2);font-size:14px}
-.edb{min-height:40px;padding:0 12px;font-size:14px;align-self:center}
+.edb{width:40px;min-height:40px;padding:0;align-self:start}
 .chip.sm{min-height:44px;padding:0 13px;font-size:15px;font-weight:400}
 .chip[aria-pressed=true],.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:var(--hink)}
 .chip.sm[aria-pressed=true]{font-weight:700}
@@ -126,6 +126,7 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
 .sub{font-size:14px;font-weight:700;color:var(--mute);margin:16px 0 8px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .th{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;background:var(--line);border:0;padding:0}
+.th.none::after{content:'Photo still on the other phone';position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:11px;padding:6px;color:var(--mute)}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .th .x{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:16px;line-height:1}
 .savebar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgb(0 0 0/.12)}
@@ -264,7 +265,7 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
 .flag{color:var(--bad);font-weight:700;font-size:13px}
 .qa{font-size:13px;font-weight:700}.qa.ok{color:var(--ok)}.qa.warn{color:var(--warn)}.qa.bad{color:var(--bad)}
 .heat{display:grid;gap:4px;margin:14px 0;font-size:13px}
-.heat .c{aspect-ratio:1;border-radius:5px;background:var(--line);display:grid;place-items:center;font-weight:700;font-size:12px}
+.heat .c{height:30px;border-radius:5px;background:var(--line);display:grid;place-items:center;font-weight:700;font-size:12px}
 .heat .h{color:var(--mute);text-align:center;font-size:11px;line-height:1.1;align-self:end;padding-bottom:2px}
 .heat .k{font-weight:700;align-self:center;font-size:12px}
 .lv0{background:var(--line)!important;opacity:.55}.lv1{background:color-mix(in srgb,var(--honey) 35%,var(--card))!important}
@@ -282,7 +283,8 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
 .st-red{border-left:7px solid #d0342c!important}.st-orange{border-left:7px solid #e8862a!important}.st-green{border-left:7px solid #3a9a3a!important}
 .stl{font-size:13px;font-weight:700}.stl.red{color:#d0342c}.stl.orange{color:#c06a10}.stl.green{color:#2f7d32}
 details.ent{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
-details.ent>summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 10px}
+details.ent>summary{list-style:none;cursor:pointer;padding:12px 12px;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:4px 8px}
+details.ent .cl{white-space:nowrap;display:flex;align-items:center;gap:8px}
 details.ent>summary::-webkit-details-marker{display:none}
 details.ent .d{font-weight:700;white-space:nowrap}
 details.ent .body{padding:0 14px 14px;font-size:15px}
@@ -370,7 +372,7 @@ details.ent .body div{margin:3px 0}
 {
 /* Fill these in before deploying, or enter them on the Log tab of each phone. */
 const CONFIG={endpoint:'',key:''};
-const APPV='v6 · 6 Dec 2026';
+const APPV='v8 · 6 Dec 2026';
 
 const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -464,7 +466,7 @@ async function putPhoto(id,data){mem.set(id,data);const db=await dbp;if(!db)retu
 async function getPhoto(id){if(mem.has(id))return mem.get(id);const db=await dbp;if(!db)return null;try{return await new Promise(r=>{const q=db.transaction('photos').objectStore('photos').get(id);q.onsuccess=()=>{if(q.result)mem.set(id,q.result);r(q.result||null)};q.onerror=()=>r(null)})}catch(e){return null}}
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};img.onerror=rej;img.src=u})}
 const thumbHtml=(p,rm)=>`<button class="th" data-a="viewph" data-id="${esc(p.id)}" data-f="${esc(p.fileId||'')}"><img data-ph="${esc(p.id)}" data-f="${esc(p.fileId||'')}" alt="Inspection photo">${rm?`<span class="x" data-a="rmph" data-id="${esc(p.id)}">×</span>`:''}</button>`;
-async function fillThumbs(){for(const im of $$('img[data-ph]:not([src])')){const d=await getPhoto(im.dataset.ph);if(d)im.src=d;else if(/^[\w-]+$/.test(im.dataset.f))im.src=`https://drive.google.com/thumbnail?id=${im.dataset.f}&sz=w600`}}
+async function fillThumbs(){for(const im of $$('img[data-ph]:not([src])')){const d=await getPhoto(im.dataset.ph);if(d)im.src=d;else if(/^[\w-]+$/.test(im.dataset.f)){im.onerror=()=>{im.onerror=null;im.src=`https://lh3.googleusercontent.com/d/${im.dataset.f}=w600`};im.src=`https://drive.google.com/thumbnail?id=${im.dataset.f}&sz=w600`}else{const b=im.closest('.th');if(b)b.classList.add('none')}}}
 async function addFiles(files){for(const f of files){try{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await putPhoto(id,await shrink(f));F.photos.push({id})}catch(e){}}photosForm()}
 function photosForm(){$('#fphotos').innerHTML=F.photos.map(p=>thumbHtml(p,true)).join('');fillThumbs()}
 
@@ -640,12 +642,12 @@ function status(){
 const byHive=id=>live().filter(r=>r.hive===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0));
 function hives(){
   $('#hiveList').innerHTML=`<div class="hgrid">${allIds().map(id=>{const l=byHive(id).filter(r=>r.kind!=='queen'),last=l[l.length-1],sr=[...l].reverse().find(r=>hstat(r)),st=sr?hstat(sr):null,hr=[...l].reverse().find(hasHealth)||last,lq=[...l].reverse().find(r=>r.queen),qi=queenInfo(id),recent=l.slice(-3);
-    return `<button class="hcard${st?' st-'+st:''}" title="${st?STXT[st]:''}" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.txt}${qi.line?' · '+esc(qi.line):''}</span>`:''}${lq&&lq.queen==='no'?'<span class="flag">Not queen right</span>':''}${st?`<span class="stl ${st}">${{red:'Needs attention',orange:'Check soon',green:'Good'}[st]}</span>`:''}${hr?hdot(hr):''}</button>`}).join('')}</div>`;
+    return `<button class="hcard${st?' st-'+st:''}" title="${st?STXT[st]:''}" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.txt}${qi.line?' · '+esc(qi.line):''}</span>`:''}${hr?hdot(hr):''}</button>`}).join('')}</div>`;
 }
 function detail(id){
   const all=byHive(id),l=all.filter(r=>r.kind!=='queen'),ch=l.filter(r=>r.queen||RATES.some(([k])=>r[k]!=null)||HEALTH.some(([k])=>r[k])).slice(-10),n=ch.length,qi=queenInfo(id);
   let heat='';
-  if(n){heat=`<div class="heat" style="grid-template-columns:78px repeat(${n},minmax(0,1fr))"><span></span>${ch.map(r=>`<span class="h">${fd(r.date).replace(' ','<br>')}</span>`).join('')}`;
+  if(n){heat=`<div class="heat" style="grid-template-columns:78px repeat(${n},minmax(0,36px))"><span></span>${ch.map(r=>`<span class="h">${fd(r.date).replace(' ','<br>')}</span>`).join('')}`;
     heat+=`<span class="k">Queen</span>`+ch.map(r=>`<span class="c ${r.queen==='yes'?'qy':r.queen==='no'?'qn':''}">${r.queen==='yes'?(r.queenEv==='eggs'?'+':'✓'):r.queen==='no'?'✗':''}</span>`).join('');
     RATES.forEach(([k,nm])=>{heat+=`<span class="k">${nm}</span>`+ch.map(r=>`<span class="c ${r[k]!=null?'lv'+r[k]:''}">${r[k]==null?'':r[k]===0?'−':'+'.repeat(r[k])}</span>`).join('')});
     heat+=`<span class="k">Health</span>`+ch.map(r=>`<span class="c ${{green:'hg',orange:'ho',red:'hr'}[health(r)]}"></span>`).join('');
@@ -659,13 +661,13 @@ function detail(id){
 function entry(r){
   const line=(t,v)=>v&&(!Array.isArray(v)||v.length)?`<div><span class="mute">${t}:</span> ${esc(Array.isArray(v)?v.join(', '):v)}</div>`:'';
   const hc=HEALTH.filter(([k])=>r[k]).map(([k,n])=>`${n} ${r[k]==='det'?(hword(k)==='Suspect'?'SUSPECT, follow up':'DETECTED'):'clear'}`).join(', ');
-  return `<details class="ent${hstat(r)?' st-'+hstat(r):''}"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="code" style="font-size:16px">${esc(code(r))}</span>${r.kind==="queen"?"":" "+hdot(r,false)}</span>${r.kind==='queen'?'<span></span>':`<button class="btn edb" data-a="edit" data-v="${esc(r.id)}">${ic('frame').replace('class="i"','class="i" style="width:18px;height:18px"')}Edit</button>`}</summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${r.stack&&r.stack.length?line('Boxes',bxSummary(r.stack)+' ('+stackTxt(r.stack)+')'):''}${line('Did',[r.syrup?r.syrup+' L syrup':'',r.framesAdded?'resources '+(r.framesAdded>0?'+':'')+r.framesAdded:'',r.broodMoved?'brood '+(r.broodMoved>0?'+':'')+r.broodMoved:'',r.boxes?'boxes '+(r.boxes>0?'+':'')+r.boxes:'',r.qcSeen?r.qcSeen+' queen cells seen':'',r.qcAdded?'queen cells added':''].filter(Boolean))}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow"><button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
+  return `<details class="ent${hstat(r)?' st-'+hstat(r):''}"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="cl"><span class="code" style="font-size:16px">${esc(code(r))}</span>${r.kind==="queen"?"":hdot(r,false)}</span></span>${r.kind==='queen'?'<span></span>':`<button class="btn edb" data-a="edit" data-v="${esc(r.id)}" aria-label="Edit"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`}</summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${r.stack&&r.stack.length?line('Boxes',bxSummary(r.stack)+' ('+stackTxt(r.stack)+')'):''}${line('Did',[r.syrup?r.syrup+' L syrup':'',r.framesAdded?'resources '+(r.framesAdded>0?'+':'')+r.framesAdded:'',r.broodMoved?'brood '+(r.broodMoved>0?'+':'')+r.broodMoved:'',r.boxes?'boxes '+(r.boxes>0?'+':'')+r.boxes:'',r.qcSeen?r.qcSeen+' queen cells seen':'',r.qcAdded?'queen cells added':''].filter(Boolean))}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow"><button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
 }
 function log(){
   const h=$('#fh').value,w=$('#fw').value;
   $('#fh').innerHTML='<option value="">All hives</option>'+allIds().map(id=>`<option value="${esc(id)}">${esc(label(id))}</option>`).join('');$('#fh').value=h;
   const l=live().filter(r=>(!h||r.hive===h)&&(!w||r.by===w)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.saved||0)-(a.saved||0));
-  $('#logList').innerHTML=l.length?l.slice(0,150).map(entry).join(''):'<p class="mute" style="margin-top:16px">No entries match.</p>';
+  $('#logList').innerHTML=l.length?l.slice(0,150).map(entry).join(''):'<p class="mute" style="margin-top:16px">No entries match.</p>';fillThumbs();
   $('#cfgUrl').value=cfg().endpoint;$('#cfgKey').value=cfg().key;
 }
 function show(v){
@@ -702,7 +704,7 @@ document.addEventListener('click',e=>{
   else if(a==='tog'){F[k]=!F[k];if(k==='requeened'&&F.requeened&&!F.queenDate)F.queenDate=F.date;sync()}
   else if(a==='step'){const st=STEPS.find(s=>s[0]===k),d=(+t.dataset.d)*(st?st[4]:1);F[k]=Math.round((F[k]+d)*10)/10;if(!['boxes','framesAdded','broodMoved'].includes(k)&&F[k]<0)F[k]=0;if(k==='mites'&&F.wash)F.varroa=F.mites>0?'det':'clear';sync()}
   else if(a==='rmph'){e.stopPropagation();F.photos=F.photos.filter(p=>p.id!==t.dataset.id);photosForm()}
-  else if(a==='viewph'){const im=t.querySelector('img');if(im&&im.src){$('#lbimg').src=im.src.replace('sz=w600','sz=w1600');$('#lb').hidden=false}}
+  else if(a==='viewph'){const im=t.querySelector('img');if(im&&im.src){$('#lbimg').src=im.src.replace('sz=w600','sz=w1600').replace('=w600','=w1600');$('#lb').hidden=false}}
   else if(a==='closelb'){$('#lb').hidden=true}
   else if(a==='parse'){doParse()}
   else if(a==='clrv'){$('#vtext').value='';$('#vmsg').textContent=''}
