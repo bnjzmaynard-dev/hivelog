@@ -373,7 +373,7 @@ details.ent .body div{margin:3px 0}
 {
 /* Fill these in before deploying, or enter them on the Log tab of each phone. */
 const CONFIG={endpoint:'',key:''};
-const APPV='v9 · 6 Dec 2026';
+const APPV='v10 · 6 Dec 2026';
 
 const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -451,7 +451,7 @@ let F=blank(), adding=false, pendingDel=null, detailHive=null, SMP=null, DIC=nul
 function queenInfo(hive){
   const q=live().filter(r=>r.hive===hive&&r.queenDate).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0)).pop();
   if(!q)return null;const m=monthsSince(q.queenDate);
-  return{date:q.queenDate,src:q.queenSrc||'Introduced',line:q.queenLine||'',m,cls:m<12?'ok':m<24?'warn':'bad',txt:m<1?'under 1 month':m===1?'1 month':m+' months'};
+  return{date:q.queenDate,src:q.queenSrc||'Introduced',line:q.queenLine||'',m,cls:m<12?'ok':m<24?'warn':'bad',txt:m<1?'<1 month':m===1?'1 month':m+' months',sh:(m<1?'<1':m)+'m'};
 }
 function code(r){
   if(r.kind==='queen')return`Queen ${(r.queenSrc||'').toLowerCase()} ${fm(r.queenDate)}${r.queenLine?' · '+r.queenLine:''}`;
@@ -644,7 +644,7 @@ function status(){
 const byHive=id=>live().filter(r=>r.hive===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0));
 function hives(){
   $('#hiveList').innerHTML=`<div class="hgrid">${allIds().map(id=>{const l=byHive(id).filter(r=>r.kind!=='queen'),last=l[l.length-1],sr=[...l].reverse().find(r=>hstat(r)),st=sr?hstat(sr):null,hr=[...l].reverse().find(hasHealth)||last,lq=[...l].reverse().find(r=>r.queen),qi=queenInfo(id),recent=l.slice(-3);
-    return `<button class="hcard${st?' st-'+st:''}" title="${st?STXT[st]:''}" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.txt}${qi.line?' · '+esc(qi.line):''}</span>`:''}${hr?hdot(hr):''}</button>`}).join('')}</div>`;
+    return `<button class="hcard${st?' st-'+st:''}" title="${st?STXT[st]:''}" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.sh}${qi.line?' · '+esc(qi.line):''}</span>`:''}${hr?hdot(hr):''}</button>`}).join('')}</div>`;
 }
 function detail(id){
   const all=byHive(id),l=all.filter(r=>r.kind!=='queen'),ch=l.filter(r=>r.queen||RATES.some(([k])=>r[k]!=null)||HEALTH.some(([k])=>r[k])).slice(-10),n=ch.length,qi=queenInfo(id);
