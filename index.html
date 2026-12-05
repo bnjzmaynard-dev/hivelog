@@ -65,6 +65,9 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .chips.hv .chip{padding:0 4px;font-size:16px;white-space:nowrap}
 .sprow{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--honey2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:700}
 .sprow .seg button{min-height:40px}
+.hd{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;white-space:nowrap}.hd i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.hd.green i{background:#3a9a3a}.hd.orange i{background:#e8862a}.hd.red i{background:#d0342c}
+.hg{background:#3a9a3a!important}.ho{background:#e8862a!important}.hr{background:#d0342c!important}
 .edb{min-height:40px;padding:0 12px;font-size:14px;align-self:center}
 .chip.sm{min-height:44px;padding:0 13px;font-size:15px;font-weight:400}
 .chip[aria-pressed=true],.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:var(--hink)}
@@ -76,7 +79,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .seg.txt button{font-size:15px;letter-spacing:0}
 .seg button.no[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
 .seg button.yes[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
-.rate{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.rate{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px;align-items:center;margin:10px 0}
 .rate .lbl{margin:0}
 .state{font-size:12px;color:var(--mute);font-weight:400;display:block;white-space:nowrap}
 .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0}
@@ -128,7 +131,7 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
 @keyframes pulse{50%{opacity:.25}}
 .savebar .btn.main{min-height:56px;padding:0 26px;font-size:18px;flex:none}
 .msg{font-size:14px;color:var(--ok);min-height:20px;margin-top:6px}
-@media(max-width:420px){.rate{grid-template-columns:96px minmax(0,1fr)}}
+@media(max-width:420px){.rate{grid-template-columns:124px minmax(0,1fr)}.rate .lbl{font-size:16px;gap:6px}}
 </style>
 <section class="view" id="v-inspect">
   <div class="banner" id="editBar" hidden><b id="editBarT">Editing</b><button class="btn" data-a="canceledit" style="min-height:40px">Cancel</button></div>
@@ -227,7 +230,7 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
   <div class="savebar">
     <div class="recstrip" id="recStrip" hidden><span class="rdot"></span><b id="recTime">0:00</b><span id="recLive">Listening… scroll and talk</span></div>
     <div class="sbrow">
-      <div style="flex:1;min-width:0"><div class="small mute" id="editing">Board code</div><div class="code" id="codePrev">—</div></div>
+      <div style="flex:1;min-width:0"><div class="small mute" id="editing">Board code</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="code" id="codePrev">—</div><span id="hdotPrev"></span></div></div>
       <button class="btn micb" id="micBtn" data-a="mic" hidden aria-label="Record"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
       <button class="btn main" data-a="save">Save</button>
     </div>
@@ -359,21 +362,25 @@ const monthsSince=s=>{const[y,m,d]=s.split('-').map(Number),t=new Date();let n=(
 const IC={
  e:'<path d="M12 3c-3.5 0-6 6-6 10a6 6 0 0012 0c0-4-2.5-10-6-10z"/>',
  b:'<path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M12 8l3 2v3l-3 2-3-2v-3z"/>',
- p:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><circle cx="12" cy="16" r="3"/>',
+ p:'<ellipse cx="7" cy="8" rx="2.6" ry="1.8"/><ellipse cx="17" cy="8" rx="2.6" ry="1.8"/><ellipse cx="12" cy="13" rx="2.6" ry="1.8"/><ellipse cx="6.5" cy="18" rx="2.6" ry="1.8"/><ellipse cx="17.5" cy="18" rx="2.6" ry="1.8"/>',
  h:'<path d="M7 6h10M8 3h8v3M6 9a2 2 0 012-3h8a2 2 0 012 3v10a2 2 0 01-2 2H8a2 2 0 01-2-2z"/>',
  syrup:'<path d="M12 3s-6 7-6 11a6 6 0 0012 0c0-4-6-11-6-11z"/>',
  frame:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 8h16"/>',
  box:'<path d="M3 8h18v12H3zM3 4h18v4"/>',
  mite:'<ellipse cx="12" cy="13" rx="5" ry="6"/><path d="M4 9l3 2M20 9l-3 2M4 17l3-1M20 17l-3-1M9 5l1 2M15 5l-1 2"/>',
+ fly:'<ellipse cx="12" cy="14" rx="3.2" ry="4.5"/><circle cx="12" cy="8" r="2"/><path d="M9 12c-3-3-6-2-6 0s3 3 6 1M15 12c3-3 6-2 6 0s-3 3-6 1M9.5 17l-3 3M14.5 17l3 3M10 6.5L8.5 4M14 6.5L15.5 4"/>',
  fb:'<path d="M12 12l5 3v5l-5 3-5-3v-5z"/><path d="M8 10c-1.2-1.3 1.2-2.4 0-3.8S9 3.6 8 2.5M12 9.5c-1.2-1.3 1.2-2.4 0-3.8s1-2.6 0-3.7M16 10c-1.2-1.3 1.2-2.4 0-3.8s1-2.6 0-3.7"/>',
  cb:'<path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M9.2 10.3l1.6-1.8.9 1.1 1.4-1.2.9 1.6 1.2.4-.6 1.5.9 1.3-1.6.8-.4 1.4-1.3-.7-1.3.9-.6-1.5-1.4-.4.7-1.3z"/><circle cx="16.5" cy="9" r=".6"/><circle cx="8" cy="14.5" r=".6"/>',
  crown:'<path d="M3 19h18M4 16l-1-9 5 4 4-7 4 7 5-4-1 9z"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24">${IC[k]}</svg>`;
-const RATES=[['e','Eggs'],['b','Brood'],['p','Pollen'],['h','Honey']];
-const HEALTH=[['varroa','Varroa','mite','Suspect'],['foulbrood','Foulbrood','fb','Suspect'],['chalk','Chalkbrood','cb','Detected']];
+const RATES=[['e','Eggs'],['b','Brood'],['p','Population'],['h','Honey']];
+const HEALTH=[['varroa','Varroa','mite','Suspect'],['foulbrood','Foulbrood','fb','Suspect'],['chalk','Chalkbrood','cb','Detected'],['braula','Braula fly','fly','Detected']];
+const health=r=>{const v=HEALTH.map(([k])=>r[k]);return v.includes('det')?'red':v.every(x=>x==='clear')?'green':'orange'};
+const HTXT={green:'All checks clear',orange:'Not all checked',red:'Suspect or detected'};
+const hdot=(r,txt)=>{const h=health(r);return `<span class="hd ${h}" title="${HTXT[h]}"><i></i>${txt===false?'':txt||'Health'}</span>`};
 const hword=k=>(HEALTH.find(h=>h[0]===k)||[])[3]||'Detected';
 const BASE=[['Queen Victoria',[['QV','Main'],['QV-N1','Nuc 1'],['QV-N2','Nuc 2'],['QV-N3','Nuc 3']]],['Queen Elizabeth',[['QE','Main'],['QE-N1','Nuc 1'],['QE-N2','Nuc 2'],['QE-N3','Nuc 3']]],['Swarms',[['S1','Swarm 1'],['S2','Swarm 2'],['S3','Swarm 3']]]];
-const STEPS=[['syrup','Sugar syrup','syrup',' L',.5],['framesAdded','Frames added','frame','',1],['broodMoved','Brood moved','b','',1],['boxes','Boxes +/−','box','',1]];
+const STEPS=[['syrup','Sugar syrup','syrup',' L',.5],['framesAdded','Resources added','frame','',1],['broodMoved','Brood moved','b','',1],['boxes','Boxes +/−','box','',1]];
 const TEMPER=['Calm','Busy','Agitated','Defensive'];
 const OBS=['Drones flying','Drone brood','Excess pollen','Brood space tight','Swarm signs','Bearding','Robbing','Wax moth','Dead bees at entrance','Strong numbers','Low numbers'];
 const WX=['Sunny','Overcast','Windy','Cool','Warm','Showers'];
@@ -408,17 +415,6 @@ function code(r){
   const P=v=>v==null?'':v===0?'−':'+'.repeat(v), o=[];
   if(r.queen)o.push(r.queen==='no'?'Q−':r.queenEv==='eggs'?'Q+':'Q✓');
   RATES.forEach(([k])=>{if(r[k]!=null)o.push(k.toUpperCase()+P(r[k]))});
-  if(r.laying&&r.laying!=='good')o.push(r.laying==='poor'?'poor laying':'patchy');
-  if(r.syrup)o.push(`↓${r.syrup}L SS`);
-  if(r.framesAdded)o.push(`↓${r.framesAdded} FR`);
-  if(r.broodMoved)o.push(`⇄${r.broodMoved} BR`);
-  if(r.boxes)o.push(r.boxes>0?`↓${r.boxes} box`:`↑${-r.boxes} box`);
-  if(r.qcSeen)o.push(`QC×${r.qcSeen}`);
-  if(r.qcAdded)o.push('+QC');if(r.requeened)o.push('requeened');
-  if(r.wash)o.push(`wash ${r.mites}`);
-  const hc=[['varroa','V'],['foulbrood','FB'],['chalk','CB']].filter(([k])=>r[k]==='clear').map(x=>x[1]);
-  if(hc.length)o.push(hc.join('/')+' clear');
-  if(r.varroa==='det')o.push('VARROA?');if(r.foulbrood==='det')o.push('FOULBROOD?');if(r.chalk==='det')o.push('CHALKBROOD!');
   return o.join(' ')||'—';
 }
 
@@ -475,14 +471,14 @@ function sync(){
   press('[data-a=multi]',b=>F[b.dataset.k].includes(b.dataset.v));
   HEALTH.forEach(([k])=>$('#st-'+k).textContent=F[k]==='clear'?'checked, clear':F[k]==='det'?(hword(k)==='Suspect'?'suspect, follow up':'detected'):'not checked');
   $('#evRow').hidden=F.queen!=='yes';
-  STEPS.forEach(([k,,,u])=>{const v=F[k];$('#o-'+k).textContent=k==='boxes'?(v>0?'+'+v:v<0?'−'+(-v):'0'):v+(u||'')});
+  STEPS.forEach(([k,,,u])=>{const v=F[k];$('#o-'+k).textContent=(k==='boxes'||k==='framesAdded')?(v>0?'+'+v:v<0?'−'+(-v):'0'):v+(u||'')});
   $('#o-qcSeen').textContent=F.qcSeen;$('#o-mites').textContent=F.mites;
   $('#washStep').hidden=!F.wash;$('#qdRow').hidden=!F.requeened;
   if(F.requeened||F.qcAdded||F.qcSeen)$('#occ').open=true;
   $('#fnotes').value=F.notes;
   const qi=F.hive&&queenInfo(F.hive);
   $('#qageForm').innerHTML=!F.hive?'':qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen is <b>${qi.txt}</b> old${qi.line?' · '+esc(qi.line):''} · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded. Set it from this hive's page, or tick Requeened below.</span></div>`;
-  $('#codePrev').textContent=code(F);
+  $('#codePrev').textContent=code(F);$('#hdotPrev').innerHTML=hdot(F);
   $('#editBar').hidden=!F.id;if(F.id)$('#editBarT').textContent=`Editing ${label(F.hive||'')} · ${fd(F.date)}`;
   $('[data-a=save]').textContent=F.id?'Save changes':'Save';
   if(F.requeened&&!(document.activeElement&&document.activeElement.classList.contains('geneNew')))$('#geneForm').innerHTML=geneHtml({line:F.queenLine},'f');
@@ -500,6 +496,13 @@ function rate(c){
   if(/\+|\bplus\b|\b(little|few|bit|low|light|weak|small|one|1)\b/.test(c))return 1;
   return null;
 }
+const RW={no:0,none:0,nil:0,zero:0,lots:3,heaps:3,plenty:3,loads:3,full:3,strong:3,excellent:3,booming:3,three:3,'3':3,good:2,some:2,moderate:2,medium:2,decent:2,ok:2,okay:2,fair:2,two:2,'2':2,little:1,few:1,bit:1,low:1,light:1,weak:1,small:1,one:1,'1':1};
+function rateSeq(ws){ // nearest rating word to the keyword wins
+  for(let i=0;i<ws.length;i++){const w=ws[i];
+    if(w==='+'||w==='plus'){let n=0;while(i+n<ws.length&&(ws[i+n]==='+'||ws[i+n]==='plus'))n++;return Math.min(n,3)}
+    if(RW[w]!=null)return RW[w]}
+  return null;
+}
 function parse(raw){
   let t=' '+raw.toLowerCase().replace(/[’]/g,"'")+' ', n=0; const set=(k,v)=>{if(v!=null&&v!==F[k]){F[k]=v;n++}};
   const add=(k,v)=>{if(!F[k].includes(v)){F[k]=[...F[k],v];n++}};
@@ -514,19 +517,20 @@ function parse(raw){
   if(bm){set('broodMoved',num(bm[1]));t=t.replace(bm[0],' ')}
   { // ratings: look at the few words either side of each keyword (speech has no full stops)
     const tok=t.replace(/[.,;!?]/g,' | ').replace(/\+/g,' + ').split(/\s+/).filter(Boolean);
-    const KEY={egg:'e',eggs:'e',brood:'b',pollen:'p',honey:'h',stores:'h'};
+    const KEY={egg:'e',eggs:'e',brood:'b',population:'p',numbers:'p',honey:'h',stores:'h'};
     const isKey=w=>KEY[w]!=null, stop=w=>w==='|'||isKey(w);
     const SKIPB=/^(foul|chalk|drone|capped|excess|excessive|yellow|orange|cream|white|grey|gray|brown|red|green|of)$/, SKIPA=/^(super|box|frames?|cells?|coming|colou?r|pattern|bound)$/;
     tok.forEach((w,i)=>{const k=KEY[w];if(!k)return;
       if(SKIPB.test(tok[i-1]||'')&&!(w!=='brood'&&tok[i-1]==='of'))return; if(SKIPA.test(tok[i+1]||''))return;
       const a=[],b=[];for(let j=i+1;j<tok.length&&j<=i+3&&!stop(tok[j]);j++)a.push(tok[j]);
       for(let j=i-1;j>=0&&j>=i-3&&!stop(tok[j]);j--)b.unshift(tok[j]);
-      let v=a.length?rate(a.join(' ')):null; if(v==null&&b.length)v=rate(b.join(' '));
+      let v=a.length?rateSeq(a):null; if(v==null&&b.length)v=rateSeq(b.slice().reverse());
       if(v!=null)set(k,v)});
   }
   const sy=t.match(/(\d+(?:\.\d+)?|\w+)\s*(?:and a half\s*)?(?:litres?|liters?|l)\b[^.]*?syrup/)||t.match(/syrup[^.]*?(\d+(?:\.\d+)?|\w+)\s*(?:litres?|liters?)/);
   if(sy)set('syrup',(num(sy[1])||0)+(/and a half/.test(sy[0])?.5:0));
   const fr=t.match(/(?:added|put in|gave (?:them|it))[^.]*?\b(\w+)\s+(?:new\s+|empty\s+|foundation\s+|drawn\s+)*frames?\b(?! of brood)/);if(fr&&num(fr[1])!=null)set('framesAdded',num(fr[1]));
+  const fo=t.match(/(?:took|take|taken|removed|pulled|gave away)\s+(?:out\s+)?(\w+)\s+(?:\w+\s+)?frames?\b/);if(fo&&num(fo[1])!=null)set('framesAdded',-num(fo[1]));
   const ba=t.match(/(?:added|put on)\s+(a|an|one|two|\d)\s+(?:new\s+)?(?:brood\s+|honey\s+)?(?:box|super)/);if(ba)set('boxes',num(ba[1]));
   const br=t.match(/(?:removed|took off|taken off|take off)\s+(a|an|one|two|\d)\s+(?:brood\s+|honey\s+)?(?:box|super)/);if(br)set('boxes',-num(br[1]));
   const hc=(k,re)=>{const neg=new RegExp(`(no|clear of|free of|nil|zero|without) (sign of |signs of |any )?${re}|${re}[^.]{0,12}(clear|free|none|negative|not seen)`);
@@ -552,7 +556,7 @@ function addNotes(txt){if(txt&&!F.notes.includes(txt.trim()))F.notes=(F.notes?F.
 async function aiFill(){
   const txt=$('#vtext').value.trim();if(!txt||!SMP)return;
   $('#vmsg').textContent='Asking Claude…';
-  const prompt=`Fill a beehive inspection form from a beekeeper's spoken notes. Return ONLY a JSON object, using null for anything not mentioned. Keys: hive (one of ${allIds().join(', ')}; QV = Queen Victoria, QE = Queen Elizabeth, QV-N2 = Queen Victoria nuc 2, S1 = swarm 1), queen ("yes"|"no"), queenEv ("seen" if the queen herself was seen, "eggs" if only eggs showed she is there), laying ("good"|"patchy"|"poor"), temper (one of ${TEMPER.join(', ')}), e, b, p, h (eggs, brood, pollen, honey stores; integer 0-3, 0 = none, 3 = lots), syrup (litres of sugar syrup added), framesAdded, broodMoved, boxes (added positive, removed negative), varroa, foulbrood, chalk (each "clear" if checked and nothing seen, "det" if signs were seen or suspected), wash (alcohol wash done, boolean), mites (count), requeened, qcAdded (booleans), queenLine (queen genetics line if a new queen is mentioned, one of: ${genes().join(", ")}, or the name given), qcSeen (integer), obs (array from: ${OBS.join(', ')}), weather (array from: ${WX.join(', ')}), flowering (array of plant names in Title case), pollenCol (array from: ${POLLEN.map(p=>p[0]).join(', ')}), notes (one or two plain sentences for anything not captured, else null).\n\nNotes:\n${txt}`;
+  const prompt=`Fill a beehive inspection form from a beekeeper's spoken notes. Return ONLY a JSON object, using null for anything not mentioned. Keys: hive (one of ${allIds().join(', ')}; QV = Queen Victoria, QE = Queen Elizabeth, QV-N2 = Queen Victoria nuc 2, S1 = swarm 1), queen ("yes"|"no"), queenEv ("seen" if the queen herself was seen, "eggs" if only eggs showed she is there), laying ("good"|"patchy"|"poor"), temper (one of ${TEMPER.join(', ')}), e, b, p, h (eggs, brood, population i.e. bee numbers, honey stores; integer 0-3, 0 = none, 3 = lots), syrup (litres of sugar syrup added), framesAdded (resources added in frames; negative if frames were taken out to give elsewhere), broodMoved, boxes (added positive, removed negative), varroa, foulbrood, chalk, braula (Braula fly; each "clear" if checked and nothing seen, "det" if signs were seen or suspected), wash (alcohol wash done, boolean), mites (count), requeened, qcAdded (booleans), queenLine (queen genetics line if a new queen is mentioned, one of: ${genes().join(", ")}, or the name given), qcSeen (integer), obs (array from: ${OBS.join(', ')}), weather (array from: ${WX.join(', ')}), flowering (array of plant names in Title case), pollenCol (array from: ${POLLEN.map(p=>p[0]).join(', ')}), notes (one or two plain sentences for anything not captured, else null).\n\nNotes:\n${txt}`;
   try{const v=await SMP.json(prompt,{modelTier:'quick'});let n=0;
     Object.keys(blank()).forEach(k=>{if(!['id','kind','date','by','notes','photos','queenDate','queenSrc'].includes(k)&&v&&v[k]!=null&&!(Array.isArray(v[k])&&!v[k].length)){F[k]=v[k];n++}});
     if(F.hive&&!allIds().includes(F.hive)){S.hives.push({id:F.hive,label:label(F.hive)});hivePick()}
@@ -568,7 +572,7 @@ async function syncNow(){
   try{
     for(const r of S.entries.filter(x=>x.dirty&&!x.sample)){
       const photos=[];for(const p of r.photos||[]){if(p.fileId)photos.push({id:p.id,fileId:p.fileId});else{const d=await getPhoto(p.id);photos.push({id:p.id,data:d?d.split(',')[1]:null})}}
-      const en={...r,photos,code:code(r)};delete en.dirty;
+      const en={...r,photos,code:code(r),health:r.kind==='queen'?'':health(r)};delete en.dirty;
       const res=await fetch(c.endpoint,{method:'POST',body:JSON.stringify({key:c.key,entries:[en]})}).then(x=>x.json());
       if(!res.ok)throw new Error(res.error||'Sheet refused the entry');
       const back=(res.results&&res.results[0]&&res.results[0].photos)||[];
@@ -594,16 +598,16 @@ function status(){
 const byHive=id=>live().filter(r=>r.hive===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0));
 function hives(){
   $('#hiveList').innerHTML=`<div class="hgrid">${allIds().map(id=>{const l=byHive(id).filter(r=>r.kind!=='queen'),last=l[l.length-1],lq=[...l].reverse().find(r=>r.queen),qi=queenInfo(id),recent=l.slice(-3);
-    return `<button class="hcard" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.txt}${qi.line?' · '+esc(qi.line):''}</span>`:''}${lq&&lq.queen==='no'?'<span class="flag">Not queen right</span>':''}${recent.some(r=>r.varroa==='det'||r.foulbrood==='det'||r.chalk==='det')?'<span class="flag">Disease flagged recently</span>':''}</button>`}).join('')}</div>`;
+    return `<button class="hcard" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.txt}${qi.line?' · '+esc(qi.line):''}</span>`:''}${lq&&lq.queen==='no'?'<span class="flag">Not queen right</span>':''}${last?hdot(last):''}</button>`}).join('')}</div>`;
 }
 function detail(id){
   const all=byHive(id),l=all.filter(r=>r.kind!=='queen'),ch=l.filter(r=>r.queen||RATES.some(([k])=>r[k]!=null)||HEALTH.some(([k])=>r[k])).slice(-10),n=ch.length,qi=queenInfo(id);
   let heat='';
-  if(n){heat=`<div class="heat" style="grid-template-columns:70px repeat(${n},minmax(0,1fr))"><span></span>${ch.map(r=>`<span class="h">${fd(r.date).replace(' ','<br>')}</span>`).join('')}`;
+  if(n){heat=`<div class="heat" style="grid-template-columns:78px repeat(${n},minmax(0,1fr))"><span></span>${ch.map(r=>`<span class="h">${fd(r.date).replace(' ','<br>')}</span>`).join('')}`;
     heat+=`<span class="k">Queen</span>`+ch.map(r=>`<span class="c ${r.queen==='yes'?'qy':r.queen==='no'?'qn':''}">${r.queen==='yes'?(r.queenEv==='eggs'?'+':'✓'):r.queen==='no'?'✗':''}</span>`).join('');
     RATES.forEach(([k,nm])=>{heat+=`<span class="k">${nm}</span>`+ch.map(r=>`<span class="c ${r[k]!=null?'lv'+r[k]:''}">${r[k]==null?'':r[k]===0?'−':'+'.repeat(r[k])}</span>`).join('')});
-    heat+=`<span class="k">Health</span>`+ch.map(r=>{const v=HEALTH.map(([k])=>r[k]);return `<span class="c ${v.includes('det')?'dt':v.includes('clear')?'qy':''}">${v.includes('det')?'!':v.includes('clear')?'✓':''}</span>`}).join('');
-    heat+='</div><div class="small mute">Queen: ✓ seen, + eggs only, ✗ not queen right. Health: ✓ checked and clear, ! suspect or detected.</div>'}
+    heat+=`<span class="k">Health</span>`+ch.map(r=>`<span class="c ${{green:'hg',orange:'ho',red:'hr'}[health(r)]}"></span>`).join('');
+    heat+='</div><div class="small mute">Queen: ✓ seen, + eggs only, ✗ not queen right. Health: green all checked and clear, orange not all checked, red suspect or detected.</div>'}
   const tot=l.reduce((a,r)=>a+(+r.syrup||0),0),photos=l.flatMap(r=>r.photos||[]);
   const qhtml=qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen <b>${qi.txt}</b>${qi.line?' · '+esc(qi.line):''} · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded yet.</span></div>`;
   const qset=settingQ?`<div style="margin-top:10px"><div class="lbl">Current queen's date</div><input type="date" id="qsetDate" value="${QS.date||today()}"><div class="seg three txt" style="margin-top:8px">${['Introduced','Emerged','Mated'].map(s=>`<button data-a="qsetsrc" data-v="${s}" aria-pressed="${QS.src===s}">${s}</button>`).join('')}</div>${geneHtml(QS,'qs')}<button class="btn main" style="margin-top:10px" data-a="qsetok" data-v="${esc(id)}">Save queen details</button></div>`:`<button class="lnk" data-a="qset">${qi?'Update':'Set'} the queen's date and genetics</button>`;
@@ -613,7 +617,7 @@ function detail(id){
 function entry(r){
   const line=(t,v)=>v&&(!Array.isArray(v)||v.length)?`<div><span class="mute">${t}:</span> ${esc(Array.isArray(v)?v.join(', '):v)}</div>`:'';
   const hc=HEALTH.filter(([k])=>r[k]).map(([k,n])=>`${n} ${r[k]==='det'?(hword(k)==='Suspect'?'SUSPECT, follow up':'DETECTED'):'clear'}`).join(', ');
-  return `<details class="ent"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="code" style="font-size:16px">${esc(code(r))}</span></span>${r.kind==='queen'?'<span></span>':`<button class="btn edb" data-a="edit" data-v="${esc(r.id)}">${ic('frame').replace('class="i"','class="i" style="width:18px;height:18px"')}Edit</button>`}</summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow"><button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
+  return `<details class="ent"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="code" style="font-size:16px">${esc(code(r))}</span>${r.kind==="queen"?"":" "+hdot(r,false)}</span>${r.kind==='queen'?'<span></span>':`<button class="btn edb" data-a="edit" data-v="${esc(r.id)}">${ic('frame').replace('class="i"','class="i" style="width:18px;height:18px"')}Edit</button>`}</summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${line('Did',[r.syrup?r.syrup+' L syrup':'',r.framesAdded?'resources '+(r.framesAdded>0?'+':'')+r.framesAdded:'',r.broodMoved?'brood moved '+r.broodMoved:'',r.boxes?'boxes '+(r.boxes>0?'+':'')+r.boxes:'',r.qcSeen?r.qcSeen+' queen cells seen':'',r.qcAdded?'queen cells added':''].filter(Boolean))}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow"><button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
 }
 function log(){
   const h=$('#fh').value,w=$('#fw').value;
@@ -651,7 +655,7 @@ document.addEventListener('click',e=>{
   else if(a==='multi'){F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v];sync()}
   else if(a==='addflora'){const x=$('#floraNew').value.trim();if(x){const n=x[0].toUpperCase()+x.slice(1);if(!F.flowering.includes(n))F.flowering.push(n);$('#floraNew').value='';sync()}}
   else if(a==='tog'){F[k]=!F[k];if(k==='requeened'&&F.requeened&&!F.queenDate)F.queenDate=F.date;sync()}
-  else if(a==='step'){const st=STEPS.find(s=>s[0]===k),d=(+t.dataset.d)*(st?st[4]:1);F[k]=Math.round((F[k]+d)*10)/10;if(k!=='boxes'&&F[k]<0)F[k]=0;if(k==='mites'&&F.wash)F.varroa=F.mites>0?'det':'clear';sync()}
+  else if(a==='step'){const st=STEPS.find(s=>s[0]===k),d=(+t.dataset.d)*(st?st[4]:1);F[k]=Math.round((F[k]+d)*10)/10;if(k!=='boxes'&&k!=='framesAdded'&&F[k]<0)F[k]=0;if(k==='mites'&&F.wash)F.varroa=F.mites>0?'det':'clear';sync()}
   else if(a==='rmph'){e.stopPropagation();F.photos=F.photos.filter(p=>p.id!==t.dataset.id);photosForm()}
   else if(a==='viewph'){const im=t.querySelector('img');if(im&&im.src){$('#lbimg').src=im.src.replace('sz=w600','sz=w1600');$('#lb').hidden=false}}
   else if(a==='closelb'){$('#lb').hidden=true}
@@ -678,7 +682,7 @@ document.addEventListener('click',e=>{
   else if(a==='gosync'){detailHive=null;show('log');$('#setup').scrollIntoView();syncNow()}
   else if(a==='savecfg'){S.cfg={endpoint:$('#cfgUrl').value.trim(),key:$('#cfgKey').value.trim()};S.syncErr='';store();syncNow()}
   else if(a==='sync'){syncNow()}
-  else if(a==='csv'){const cols=['date','hive','by','queen','queenEv','e','b','p','h','laying','temper','varroa','foulbrood','chalk','wash','mites','syrup','framesAdded','broodMoved','boxes','qcSeen','qcAdded','requeened','queenDate','queenSrc','queenLine','obs','weather','flowering','pollenCol','notes'];
+  else if(a==='csv'){const cols=['date','hive','by','queen','queenEv','e','b','p','h','laying','temper','varroa','foulbrood','chalk','braula','wash','mites','syrup','framesAdded','broodMoved','boxes','qcSeen','qcAdded','requeened','queenDate','queenSrc','queenLine','obs','weather','flowering','pollenCol','notes'];
     const q=x=>{x=Array.isArray(x)?x.join('; '):String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
     const csv=[cols.join(','),...live().filter(r=>r.kind!=='queen').sort((a,b)=>a.date<b.date?-1:1).map(r=>cols.map(c=>q(c==='hive'?label(r.hive):r[c])).join(','))].join('\n');
     const box=$('#csvbox');box.value=csv;
