@@ -77,6 +77,16 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .bx .seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}.bx .seg.five button{font-size:13px}
 .bx .seg button.brd[aria-pressed=true]{background:#7a4b16;border-color:#7a4b16;color:#fff}
 .bxsum{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--honey2);font-size:14px}
+.qbtns{width:100%}.qbtns button{justify-content:center;text-align:center;min-height:52px}
+.qcur{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--honey2);font-size:15px}
+.qcur .btn{min-height:40px;font-size:14px;padding:0 12px}
+.promo{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);line-height:1.3}
+.promo .pstar{font-size:26px;color:var(--line)}
+.promo.ret[aria-pressed=true]{background:#7a4b16;border-color:#7a4b16;color:#fff}.promo.ret[aria-pressed=true] .pstar{color:#fff}
+.ret-s{color:#8a4a14}
+.promo[aria-pressed=true]:not(.ret){background:var(--honey);border-color:var(--honey);color:var(--hink)}.promo[aria-pressed=true]:not(.ret) .pstar{color:var(--hink)}
+.star{color:#b37400}
+.qstat{display:grid;gap:8px;margin-top:12px}.qstat .promo{margin-top:0}
 .edb{width:40px;min-height:40px;padding:0;align-self:start}
 .chip.sm{min-height:44px;padding:0 13px;font-size:15px;font-weight:400}
 .chip[aria-pressed=true],.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:var(--hink)}
@@ -193,15 +203,20 @@ details.occ>summary::after{content:"+";font-size:26px;color:var(--mute)}details.
 
   <div class="card">
     <details class="occ" id="occ"><summary>Queen events</summary>
+      <div id="qCur" style="margin-top:10px"></div>
       <div class="acts oneline" style="margin-top:10px">
         <div><div class="lbl">Queen cells seen</div><div class="step"><button data-a="step" data-k="qcSeen" data-d="-1">−</button><output id="o-qcSeen"></output><button data-a="step" data-k="qcSeen" data-d="1">+</button></div></div>
-        <div class="seg two txt" style="display:grid;width:100%"><button class="tog" data-a="tog" data-k="qcAdded">Queen cells added</button><button class="tog" data-a="tog" data-k="requeened">Requeened</button></div>
+        <div class="seg two txt qbtns"><button data-a="tog" data-k="qcAdded">Queen cells added</button><button data-a="tog" data-k="requeened">Requeened</button></div>
       </div>
       <div id="qdRow" hidden style="margin-top:12px">
-        <div class="lbl">New queen <span class="small mute" style="font-weight:400">starts her age counter</span></div>
+        <div class="lbl"><span id="qdTitle">New queen</span> <span class="small mute" style="font-weight:400" id="qdSub">starts her age counter</span></div>
         <input type="date" id="fqdate">
         <div class="seg three txt" style="margin-top:8px"><button data-a="qsrc" data-v="Introduced">Introduced</button><button data-a="qsrc" data-v="Emerged">Emerged</button><button data-a="qsrc" data-v="Mated">Mated</button></div>
         <div id="geneForm"></div>
+      </div>
+      <div class="qstat" id="qStatRow">
+        <button class="promo" data-a="qstat" data-v="promo" id="promoBtn"><span class="pstar">★</span><span><b>Production candidate</b><br><span class="small">Proven laying and temperament. Ready to head a production hive.</span></span></button>
+        <button class="promo ret" data-a="qstat" data-v="retire" id="retireBtn"><span class="pstar">▼</span><span><b>Retiring</b><br><span class="small">Out of a production hive. Hold until the new queen is laying, then replace.</span></span></button>
       </div>
     </details>
   </div>
@@ -373,7 +388,7 @@ details.ent .body div{margin:3px 0}
 {
 /* Fill these in before deploying, or enter them on the Log tab of each phone. */
 const CONFIG={endpoint:'',key:''};
-const APPV='v10 · 6 Dec 2026';
+const APPV='v12 · 6 Dec 2026';
 
 const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -442,16 +457,19 @@ function bxDraw(){
 }
 function geneHtml(o,scope){return `<div class="sub" style="margin-top:12px">Genetics</div><div class="chips">${genes().map(g=>`<button class="chip sm" data-a="gene" data-k="${scope}" data-v="${esc(g)}" aria-pressed="${o.line===g}">${esc(g)}</button>`).join('')}</div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" class="geneNew" placeholder="Other line"><button class="btn" data-a="addgene" data-k="${scope}">Add</button></div>`}
 
-const blank=()=>({id:null,kind:'insp',date:today(),hive:null,by:S.who,queen:null,queenEv:null,laying:null,temper:null,e:null,b:null,p:null,h:null,syrup:0,framesAdded:0,broodMoved:0,boxes:0,varroa:null,foulbrood:null,chalk:null,wash:false,mites:0,requeened:false,queenDate:'',queenSrc:'Introduced',queenLine:'',stack:[],qcAdded:false,qcSeen:0,obs:[],weather:[],flowering:[],pollenCol:[],notes:'',photos:[]});
+const blank=()=>({id:null,kind:'insp',date:today(),hive:null,by:S.who,queen:null,queenEv:null,laying:null,temper:null,e:null,b:null,p:null,h:null,syrup:0,framesAdded:0,broodMoved:0,boxes:0,varroa:null,foulbrood:null,chalk:null,wash:false,mites:0,requeened:false,queenDate:'',queenSrc:'Introduced',queenLine:'',qPromo:null,qStat:null,queenEdit:false,stack:[],qcAdded:false,qcSeen:0,obs:[],weather:[],flowering:[],pollenCol:[],notes:'',photos:[]});
 if(!S){S={who:'Ben',hives:[],entries:[],cfg:{}};S.entries=seed()}
 S.cfg=S.cfg||{};
 const LT={el:null,t:0};
 let F=blank(), adding=false, pendingDel=null, detailHive=null, SMP=null, DIC=null, SR=null, listening=false, syncing=false, settingQ=false;
 
+const qsOf=r=>r.qStat!=null?r.qStat:(r.qPromo===true?'promo':r.qPromo===false?'':null);
 function queenInfo(hive){
   const q=live().filter(r=>r.hive===hive&&r.queenDate).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0)).pop();
   if(!q)return null;const m=monthsSince(q.queenDate);
-  return{date:q.queenDate,src:q.queenSrc||'Introduced',line:q.queenLine||'',m,cls:m<12?'ok':m<24?'warn':'bad',txt:m<1?'<1 month':m===1?'1 month':m+' months',sh:(m<1?'<1':m)+'m'};
+  const pr=live().filter(r=>r.hive===hive&&qsOf(r)!=null&&r.date>=q.date).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0)).pop();
+  const stat=pr?qsOf(pr):'';
+  return{stat,promo:stat==='promo',retire:stat==='retire',sym:stat==='promo'?'★':stat==='retire'?'▼':'',date:q.queenDate,src:q.queenSrc||'Introduced',line:q.queenLine||'',m,cls:m<12?'ok':m<24?'warn':'bad',txt:m<1?'<1 month':m===1?'1 month':m+' months',sh:(m<1?'<1':m)+'m'};
 }
 function code(r){
   if(r.kind==='queen')return`Queen ${(r.queenSrc||'').toLowerCase()} ${fm(r.queenDate)}${r.queenLine?' · '+r.queenLine:''}`;
@@ -516,18 +534,21 @@ function sync(){
   $('#evRow').hidden=F.queen!=='yes';
   STEPS.forEach(([k,,,u])=>{const v=F[k];$('#o-'+k).textContent=(k==='boxes'||k==='framesAdded'||k==='broodMoved')?(v>0?'+'+v:v<0?'−'+(-v):'0'):v+(u||'')});
   $('#o-qcSeen').textContent=F.qcSeen;$('#o-mites').textContent=F.mites;
-  $('#washStep').hidden=!F.wash;$('#qdRow').hidden=!F.requeened;
-  if(F.requeened||F.qcAdded||F.qcSeen)$('#occ').open=true;
+  $('#washStep').hidden=!F.wash;$('#qdRow').hidden=!(F.requeened||F.queenEdit);$('#qdTitle').textContent=F.requeened?'New queen':'Current queen';$('#qdSub').textContent=F.requeened?'starts her age counter':'correct her date or genetics';
+  {const qi=F.hive&&queenInfo(F.hive);
+   $('#qCur').innerHTML=!F.hive?'<div class="small mute">Pick a hive to see its queen.</div>':F.requeened?'':`<div class="qcur"><span>${qi?`Current queen: <b>${qi.txt}</b>${qi.line?' · '+esc(qi.line):''}${qi.promo?' · <span class="star">★</span>':qi.retire?' · <span class="ret-s">▼ retiring</span>':''}`:'Queen details not recorded'}</span><button class="btn" data-a="qedit" aria-pressed="${F.queenEdit}">${F.queenEdit?'Close':qi?'Update':'Add details'}</button></div>`;
+   const eff=F.qStat!=null?F.qStat:(!F.requeened&&qi?qi.stat:'');$('#promoBtn').setAttribute('aria-pressed',eff==='promo');$('#retireBtn').setAttribute('aria-pressed',eff==='retire');$('#qStatRow').hidden=!F.hive;}
+  if(F.requeened||F.qcAdded||F.qcSeen||F.queenEdit||F.qStat!=null)$('#occ').open=true;
   if(HEALTH.some(([k])=>F[k])||F.wash)$('#hcDet').open=true;
   if(F.stack.length)$('#bxDet').open=true;
   bxDraw();
   $('#fnotes').value=F.notes;
   const qi=F.hive&&queenInfo(F.hive);
-  $('#qageForm').innerHTML=!F.hive?'':qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen is <b>${qi.txt}</b> old${qi.line?' · '+esc(qi.line):''} · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded. Set it from this hive's page, or tick Requeened below.</span></div>`;
+  $('#qageForm').innerHTML=!F.hive?'':qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen is <b>${qi.txt}</b> old${qi.line?' · '+esc(qi.line):''} · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.promo?' · ★ production candidate':qi.retire?' · ▼ retiring':''}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded. Set it from this hive's page, or tick Requeened below.</span></div>`;
   $('#codePrev').textContent=code(F);$('#hdotPrev').innerHTML=hdot(F);
   $('#editBar').hidden=!F.id;if(F.id)$('#editBarT').textContent=`Editing ${label(F.hive||'')} · ${fd(F.date)}`;
   $('[data-a=save]').textContent=F.id?'Save changes':'Save';
-  if(F.requeened&&!(document.activeElement&&document.activeElement.classList.contains('geneNew')))$('#geneForm').innerHTML=geneHtml({line:F.queenLine},'f');
+  if((F.requeened||F.queenEdit)&&!(document.activeElement&&document.activeElement.classList.contains('geneNew')))$('#geneForm').innerHTML=geneHtml({line:F.queenLine},'f');
   $('#editing').textContent=(F.id?'Editing '+fd(F.date):F.hive?label(F.hive):'Pick a hive')+' · board code';
   floraChips();press('[data-a=multi][data-k=flowering]',b=>F.flowering.includes(b.dataset.v));
 }
@@ -644,7 +665,7 @@ function status(){
 const byHive=id=>live().filter(r=>r.hive===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0));
 function hives(){
   $('#hiveList').innerHTML=`<div class="hgrid">${allIds().map(id=>{const l=byHive(id).filter(r=>r.kind!=='queen'),last=l[l.length-1],sr=[...l].reverse().find(r=>hstat(r)),st=sr?hstat(sr):null,hr=[...l].reverse().find(hasHealth)||last,lq=[...l].reverse().find(r=>r.queen),qi=queenInfo(id),recent=l.slice(-3);
-    return `<button class="hcard${st?' st-'+st:''}" title="${st?STXT[st]:''}" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.sh}${qi.line?' · '+esc(qi.line):''}</span>`:''}${hr?hdot(hr):''}</button>`}).join('')}</div>`;
+    return `<button class="hcard${st?' st-'+st:''}" title="${st?STXT[st]:''}" data-a="openhive" data-v="${esc(id)}"><b>${esc(label(id))}</b>${last?`<span class="small mute">${fd(last.date)} · ${daysAgo(last.date)} days ago</span><span class="code">${esc(code(last))}</span>`:'<span class="small mute">No inspections yet</span>'}${qi?`<span class="qa ${qi.cls}">Queen ${qi.sh}${qi.line?' · '+esc(qi.line):''}${qi.sym?' '+qi.sym:''}</span>`:''}${hr?hdot(hr):''}</button>`}).join('')}</div>`;
 }
 function detail(id){
   const all=byHive(id),l=all.filter(r=>r.kind!=='queen'),ch=l.filter(r=>r.queen||RATES.some(([k])=>r[k]!=null)||HEALTH.some(([k])=>r[k])).slice(-10),n=ch.length,qi=queenInfo(id);
@@ -655,15 +676,15 @@ function detail(id){
     heat+=`<span class="k">Health</span>`+ch.map(r=>`<span class="c ${{green:'hg',orange:'ho',red:'hr'}[health(r)]}"></span>`).join('');
     heat+='</div><div class="small mute">Queen: ✓ seen, + eggs only, ✗ not queen right. Health: green all checked and clear, orange not all checked, red suspect or detected.</div>'}
   const tot=l.reduce((a,r)=>a+(+r.syrup||0),0),photos=l.flatMap(r=>r.photos||[]);
-  const qhtml=qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen <b>${qi.txt}</b>${qi.line?' · '+esc(qi.line):''} · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded yet.</span></div>`;
-  const qset=settingQ?`<div style="margin-top:10px"><div class="lbl">Current queen's date</div><input type="date" id="qsetDate" value="${QS.date||today()}"><div class="seg three txt" style="margin-top:8px">${['Introduced','Emerged','Mated'].map(s=>`<button data-a="qsetsrc" data-v="${s}" aria-pressed="${QS.src===s}">${s}</button>`).join('')}</div>${geneHtml(QS,'qs')}<button class="btn main" style="margin-top:10px" data-a="qsetok" data-v="${esc(id)}">Save queen details</button></div>`:`<button class="lnk" data-a="qset">${qi?'Update':'Set'} the queen's date and genetics</button>`;
+  const qhtml=qi?`<div class="qage ${qi.cls}">${ic('crown')}<span>Queen <b>${qi.txt}</b>${qi.line?' · '+esc(qi.line):''} · ${esc(qi.src.toLowerCase())} ${fm(qi.date)}${qi.promo?' · ★ production candidate':qi.retire?' · ▼ retiring':''}${qi.m>=24?' · time to think about requeening':''}</span></div>`:`<div class="qage">${ic('crown')}<span>Queen's age not recorded yet.</span></div>`;
+  const qset=settingQ?`<div style="margin-top:10px"><div class="lbl">Current queen's date</div><input type="date" id="qsetDate" value="${QS.date||today()}"><div class="seg three txt" style="margin-top:8px">${['Introduced','Emerged','Mated'].map(s=>`<button data-a="qsetsrc" data-v="${s}" aria-pressed="${QS.src===s}">${s}</button>`).join('')}</div>${geneHtml(QS,'qs')}<div class="qstat"><button class="promo" data-a="qsstat" data-v="promo" aria-pressed="${QS.stat==='promo'}"><span class="pstar">★</span><span><b>Production candidate</b></span></button><button class="promo ret" data-a="qsstat" data-v="retire" aria-pressed="${QS.stat==='retire'}"><span class="pstar">▼</span><span><b>Retiring</b></span></button></div><button class="btn main" style="margin-top:10px" data-a="qsetok" data-v="${esc(id)}">Save queen details</button></div>`:`<button class="lnk" data-a="qset">${qi?'Update':'Set'} the queen's date and genetics</button>`;
   $('#hiveDetail').innerHTML=`<button class="btn back" data-a="backhives">← All hives</button><div class="card"><h2 style="font-size:28px">${esc(label(id))}</h2><div class="small mute">${l.length} entries${tot?` · ${tot} L syrup fed in total`:''}</div>${qhtml}${qset}${heat||'<p class="mute">No checks recorded yet.</p>'}<button class="btn main" style="margin-top:10px" data-a="newfor" data-v="${esc(id)}">Inspect this hive</button>${photos.length?`<div class="sub">Photos</div><div class="thumbs">${photos.slice(-12).reverse().map(p=>thumbHtml(p)).join('')}</div>`:''}</div>${[...all].reverse().map(entry).join('')}`;
   fillThumbs();
 }
 function entry(r){
   const line=(t,v)=>v&&(!Array.isArray(v)||v.length)?`<div><span class="mute">${t}:</span> ${esc(Array.isArray(v)?v.join(', '):v)}</div>`:'';
   const hc=HEALTH.filter(([k])=>r[k]).map(([k,n])=>`${n} ${r[k]==='det'?(hword(k)==='Suspect'?'SUSPECT, follow up':'DETECTED'):'clear'}`).join(', ');
-  return `<details class="ent${hstat(r)?' st-'+hstat(r):''}"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="cl"><span class="code" style="font-size:16px">${esc(code(r))}</span>${r.kind==="queen"?"":hdot(r,false)}</span></span>${r.kind==='queen'?'<span></span>':`<button class="btn edb" data-a="edit" data-v="${esc(r.id)}" aria-label="Edit"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`}</summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${r.stack&&r.stack.length?line('Boxes',bxSummary(r.stack)+' ('+stackTxt(r.stack)+')'):''}${line('Did',[r.syrup?r.syrup+' L syrup':'',r.framesAdded?'resources '+(r.framesAdded>0?'+':'')+r.framesAdded:'',r.broodMoved?'brood '+(r.broodMoved>0?'+':'')+r.broodMoved:'',r.boxes?'boxes '+(r.boxes>0?'+':'')+r.boxes:'',r.qcSeen?r.qcSeen+' queen cells seen':'',r.qcAdded?'queen cells added':''].filter(Boolean))}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow"><button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
+  return `<details class="ent${hstat(r)?' st-'+hstat(r):''}"><summary><span class="d">${fd(r.date)}</span><span><b>${esc(label(r.hive))}</b> <span class="small mute">· ${esc(r.by||'')}</span><br><span class="cl"><span class="code" style="font-size:16px">${esc(code(r))}</span>${r.kind==="queen"?"":hdot(r,false)}</span></span>${r.kind==='queen'?'<span></span>':`<button class="btn edb" data-a="edit" data-v="${esc(r.id)}" aria-label="Edit"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`}</summary><div class="body">${line('Queen',r.queen==='yes'?(r.queenEv==='eggs'?'right (eggs seen, queen not sighted)':r.queenEv==='seen'?'right (queen seen)':'right'):r.queen==='no'?'not queen right':'')}${line('Laying',r.laying)}${line('Temperament',r.temper)}${r.stack&&r.stack.length?line('Boxes',bxSummary(r.stack)+' ('+stackTxt(r.stack)+')'):''}${line('Did',[r.syrup?r.syrup+' L syrup':'',r.framesAdded?'resources '+(r.framesAdded>0?'+':'')+r.framesAdded:'',r.broodMoved?'brood '+(r.broodMoved>0?'+':'')+r.broodMoved:'',r.boxes?'boxes '+(r.boxes>0?'+':'')+r.boxes:'',r.qcSeen?r.qcSeen+' queen cells seen':'',r.qcAdded?'queen cells added':''].filter(Boolean))}${line('Health',hc)}${r.wash?line('Alcohol wash',r.mites+' mites'):''}${r.requeened?line('New queen',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${r.queenEdit&&!r.requeened?line('Queen details',`${r.queenSrc} ${fd(r.queenDate||r.date)}${r.queenLine?' · '+r.queenLine:''}`):''}${(()=>{const q=qsOf(r);return q==='promo'?line('Queen status','★ production candidate'):q==='retire'?line('Queen status','▼ retiring'):q===''?line('Queen status','cleared'):''})()}${line('Observed',r.obs)}${line('Weather',r.weather)}${line('Flowering',r.flowering)}${line('Pollen colours',r.pollenCol)}${r.notes?`<div style="white-space:pre-wrap">${esc(r.notes)}</div>`:''}${(r.photos||[]).length?`<div class="thumbs">${r.photos.map(p=>thumbHtml(p)).join('')}</div>`:''}<div class="small mute">${r.sample?'Sample':r.dirty?'Waiting to sync':'In the Sheet'}</div><div class="edrow"><button class="btn" data-a="del" data-v="${esc(r.id)}" style="color:var(--bad)">${pendingDel===r.id?'Tap again to delete':'Delete'}</button></div></div></details>`;
 }
 function log(){
   const h=$('#fh').value,w=$('#fw').value;
@@ -705,7 +726,9 @@ document.addEventListener('click',e=>{
   else if(a==='hc'){F[k]=F[k]===v?null:v;sync()}
   else if(a==='multi'){F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v];sync()}
   else if(a==='addflora'){const x=$('#floraNew').value.trim();if(x){const n=x[0].toUpperCase()+x.slice(1);if(!F.flowering.includes(n))F.flowering.push(n);$('#floraNew').value='';sync()}}
-  else if(a==='tog'){F[k]=!F[k];if(k==='requeened'&&F.requeened&&!F.queenDate)F.queenDate=F.date;sync()}
+  else if(a==='tog'){F[k]=!F[k];if(k==='requeened'){F.queenEdit=false;if(F.requeened){F.queenDate=F.date;F.queenSrc='Introduced';F.queenLine='';F.qStat=null}else{F.queenDate='';F.queenLine=''}}sync()}
+  else if(a==='qedit'){F.queenEdit=!F.queenEdit;const qi=F.hive&&queenInfo(F.hive);if(F.queenEdit&&qi){F.queenDate=qi.date;F.queenSrc=qi.src;F.queenLine=qi.line}else if(!F.queenEdit){F.queenDate='';F.queenLine=''}sync()}
+  else if(a==='qstat'){const qi=F.hive&&queenInfo(F.hive),eff=F.qStat!=null?F.qStat:(!F.requeened&&qi?qi.stat:'');F.qStat=eff===v?'':v;sync()}
   else if(a==='step'){const st=STEPS.find(s=>s[0]===k),d=(+t.dataset.d)*(st?st[4]:1);F[k]=Math.round((F[k]+d)*10)/10;if(!['boxes','framesAdded','broodMoved'].includes(k)&&F[k]<0)F[k]=0;if(k==='mites'&&F.wash)F.varroa=F.mites>0?'det':'clear';sync()}
   else if(a==='rmph'){e.stopPropagation();F.photos=F.photos.filter(p=>p.id!==t.dataset.id);photosForm()}
   else if(a==='viewph'){const im=t.querySelector('img');if(im&&im.src){$('#lbimg').src=im.src.replace('sz=w600','sz=w1600').replace('=w600','=w1600');$('#lb').hidden=false}}
@@ -714,7 +737,7 @@ document.addEventListener('click',e=>{
   else if(a==='clrv'){$('#vtext').value='';$('#vmsg').textContent=''}
   else if(a==='ai'){F.notes=$('#fnotes').value;aiFill()}
   else if(a==='mic'){toggleMic()}
-  else if(a==='save'){F.date=$('#fdate').value||today();F.notes=$('#fnotes').value.trim();if(F.requeened)F.queenDate=$('#fqdate').value||F.date;else{F.queenDate='';F.queenLine='';}
+  else if(a==='save'){F.date=$('#fdate').value||today();F.notes=$('#fnotes').value.trim();if(F.requeened||F.queenEdit)F.queenDate=$('#fqdate').value||F.date;else{F.queenDate='';F.queenLine='';}
     if(!F.hive){$('#smsg').style.color='var(--bad)';$('#smsg').textContent='Pick a hive first.';window.scrollTo(0,0);return}
     const r={...F,dirty:true,saved:Date.now()},wasEdit=!!r.id;delete r.sample;
     if(r.id){S.entries=S.entries.map(x=>x.id===r.id?r:x)}else{r.id=newId();S.entries.push(r)}
@@ -724,16 +747,17 @@ document.addEventListener('click',e=>{
   else if(a==='openhive'){detailHive=v;settingQ=false;show('hives')}
   else if(a==='backhives'){detailHive=null;show('hives')}
   else if(a==='newfor'){F=blank();F.hive=v;sync();photosForm();show('inspect')}
-  else if(a==='qset'){settingQ=true;const qi=queenInfo(detailHive);QS.src=qi?qi.src:'Introduced';QS.line=qi?qi.line:'';QS.date=qi?qi.date:'';detail(detailHive)}
+  else if(a==='qset'){settingQ=true;const qi=queenInfo(detailHive);QS.src=qi?qi.src:'Introduced';QS.line=qi?qi.line:'';QS.stat=qi?qi.stat:'';QS.date=qi?qi.date:'';detail(detailHive)}
+  else if(a==='qsstat'){QS.stat=QS.stat===v?'':v;press('[data-a=qsstat]',b=>b.dataset.v===QS.stat)}
   else if(a==='qsetsrc'){QS.src=v;press('[data-a=qsetsrc]',b=>b.dataset.v===v)}
-  else if(a==='qsetok'){const d=$('#qsetDate').value||today();S.entries.push({...blank(),id:newId(),kind:'queen',hive:v,date:today(),queenDate:d,queenSrc:QS.src,queenLine:QS.line,notes:'Queen details recorded',dirty:true,saved:Date.now()});settingQ=false;store();detail(v);syncNow()}
+  else if(a==='qsetok'){const d=$('#qsetDate').value||today();S.entries.push({...blank(),id:newId(),kind:'queen',hive:v,date:today(),queenDate:d,queenSrc:QS.src,queenLine:QS.line,qStat:QS.stat||'',notes:'Queen details recorded',dirty:true,saved:Date.now()});settingQ=false;store();detail(v);syncNow()}
   else if(a==='edit'){e.preventDefault();const r=S.entries.find(x=>x.id===v);if(r){F={...blank(),...r,photos:[...(r.photos||[])]};delete F.dirty;$('#smsg').textContent='';$('#vtext').value='';hivePick();sync();photosForm();show('inspect')}}
   else if(a==='del'){if(pendingDel===v){const r=S.entries.find(x=>x.id===v);if(r){if(r.sample)S.entries=S.entries.filter(x=>x!==r);else{r.deleted=true;r.dirty=true;r.saved=Date.now()}}pendingDel=null;store();refresh();syncNow()}else{pendingDel=v;refresh();const d=document.querySelector(`[data-a=del][data-v="${CSS.escape(v)}"]`);if(d)d.closest('details').open=true}}
   else if(a==='clearsamples'){S.entries=S.entries.filter(r=>!r.sample);store();refresh()}
   else if(a==='gosync'){detailHive=null;show('log');$('#setup').scrollIntoView();syncNow()}
   else if(a==='savecfg'){S.cfg={endpoint:$('#cfgUrl').value.trim(),key:$('#cfgKey').value.trim()};S.syncErr='';store();syncNow()}
   else if(a==='sync'){syncNow()}
-  else if(a==='csv'){const cols=['date','hive','by','queen','queenEv','e','b','p','h','laying','temper','stack','varroa','foulbrood','chalk','braula','wash','mites','syrup','framesAdded','broodMoved','boxes','qcSeen','qcAdded','requeened','queenDate','queenSrc','queenLine','obs','weather','flowering','pollenCol','notes'];
+  else if(a==='csv'){const cols=['date','hive','by','queen','queenEv','e','b','p','h','laying','temper','stack','varroa','foulbrood','chalk','braula','wash','mites','syrup','framesAdded','broodMoved','boxes','qcSeen','qcAdded','requeened','queenDate','queenSrc','queenLine','qStat','obs','weather','flowering','pollenCol','notes'];
     const q=x=>{x=Array.isArray(x)?(x.length&&typeof x[0]==='object'?stackTxt(x):x.join('; ')):String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
     const csv=[cols.join(','),...live().filter(r=>r.kind!=='queen').sort((a,b)=>a.date<b.date?-1:1).map(r=>cols.map(c=>q(c==='hive'?label(r.hive):r[c])).join(','))].join('\n');
     const box=$('#csvbox');box.value=csv;
