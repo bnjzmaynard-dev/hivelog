@@ -346,6 +346,36 @@ details.ent .body div{margin:3px 0}
 .calc .out b{white-space:nowrap}
 .reads{margin:8px 0 0;padding-left:18px;font-size:15px}.reads li{margin:4px 0}
 </style>
+<style>
+.sides button{min-height:56px}.sides button i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid;margin-right:6px;vertical-align:-2px}
+.qe-c{background:#a9c9ea;border-color:#5f87b3!important}.qv-c{background:#cfe995;border-color:#7f9f3c!important}
+.skr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0}
+.skr .lbl{margin:0;line-height:1.2}.skr .lbl small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.skr .step{gap:4px}.skr .step button{width:48px}
+.skr input{width:64px;min-height:52px;text-align:center;font-weight:700;font-size:19px;padding:4px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.skr.chg input{border-color:var(--honey);background:var(--honey2)}
+.sktab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.sktab th{font-size:12px;color:var(--mute);padding:4px;text-align:center}.sktab td{padding:8px 4px;border-top:1px solid var(--line);text-align:center}
+.sktab th:first-child,.sktab td:first-child{text-align:left}.sktab td:first-child{font-weight:700}
+.sktab .l{border-left:1px solid var(--line)}
+.skh{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+<section class="view" id="v-stock" hidden>
+  <div class="card">
+    <h2>Count the stores</h2>
+    <div class="small mute" style="margin:-4px 0 10px">Spare gear on the shelf, not what's in the hives. Tap + and −, or tap a number and type it.</div>
+    <div class="lbl">Who</div><div class="seg two txt"><button data-a="who" data-v="Ben">Ben</button><button data-a="who" data-v="Naomi">Naomi</button></div>
+    <div class="lbl" style="margin-top:14px">For which hives</div>
+    <div class="seg two txt sides"><button data-a="skside" data-v="QE"><i class="qe-c"></i>Queen Elizabeth</button><button data-a="skside" data-v="QV"><i class="qv-c"></i>Queen Victoria</button></div>
+    <div class="lbl" style="margin-top:14px">Type</div>
+    <div class="seg two txt"><button data-a="skmat" data-v="poly">Poly · 9 frame</button><button data-a="skmat" data-v="wood">Wood · 8 frame</button></div>
+    <div id="skRows" style="margin-top:14px"></div>
+    <button class="btn main" style="width:100%;margin-top:6px" data-a="sksave" id="skSave">Save count</button>
+    <div class="msg" id="skMsg" style="text-align:center"></div>
+  </div>
+  <div class="card"><h2>In the store</h2><div id="skNow"></div></div>
+  <div class="card"><h2>Recent counts</h2><div id="skHist"></div></div>
+</section>
 <section class="view" id="v-ref" hidden>
   <div class="card">
     <h2>Bee maths</h2>
@@ -374,7 +404,7 @@ details.ent .body div{margin:3px 0}
 <div class="lb" id="lb" hidden data-a="closelb"><img id="lbimg" alt=""></div>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{background:none;border:0;color:#e6d6bd;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700}
 .tabs button[aria-pressed=true]{color:var(--honey)}
 </style>
@@ -382,6 +412,7 @@ details.ent .body div{margin:3px 0}
   <button data-a="tab" data-v="inspect"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Inspect</button>
   <button data-a="tab" data-v="hives"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 4v8l-7 4-7-4V7z"/></svg>Hives</button>
   <button data-a="tab" data-v="log"><svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Log</button>
+  <button data-a="tab" data-v="stock"><svg class="i" viewBox="0 0 24 24"><path d="M4 3v18M20 3v18M4 4h16M4 12h16M4 20h16M8 8v4M11 7v5M15 16v4M18 15.5v4.5"/></svg>Stock</button>
   <button data-a="tab" data-v="ref"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/></svg>Bee maths</button>
 </nav>
 
@@ -389,7 +420,7 @@ details.ent .body div{margin:3px 0}
 {
 /* Fill these in before deploying, or enter them on the Log tab of each phone. */
 const CONFIG={endpoint:'',key:''};
-const APPV='v14 · 28 Dec 2026';
+const APPV='v15 · 29 Dec 2026';
 
 const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -440,7 +471,7 @@ const POLLEN=[['Yellow','#f2c230'],['Orange','#e8862a'],['Cream','#efe3c2'],['Wh
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const cfg=()=>({endpoint:S.cfg.endpoint||CONFIG.endpoint,key:S.cfg.key||CONFIG.key});
 const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const live=()=>S.entries.filter(r=>!r.deleted);
+const live=()=>S.entries.filter(r=>!r.deleted&&r.kind!=='stock');
 const label=id=>{if(id==='QV')return'Queen Victoria';if(id==='QE')return'Queen Elizabeth';const c=S.hives.find(h=>h.id===id);if(c)return c.label;return id.replace('-N',' nuc ').replace(/^S(\d+)$/,'Swarm $1')};
 const SPLIT=/^(Q[VE]-N\d+)([AB])$/;
 const allIds=()=>{const b=BASE.flatMap(g=>g[1].map(x=>x[0])),ex=[...new Set([...S.hives.map(h=>h.id),...live().map(r=>r.hive)])].filter(x=>x&&!b.includes(x)),out=[];
@@ -678,7 +709,7 @@ async function syncNow(){
   try{
     for(const r of S.entries.filter(x=>x.dirty&&!x.sample)){
       const photos=[];for(const p of r.photos||[]){if(p.fileId)photos.push({id:p.id,fileId:p.fileId});else{const d=await getPhoto(p.id);photos.push({id:p.id,data:d?d.split(',')[1]:null})}}
-      const en={...r,photos,code:code(r),health:r.kind==='queen'?'':health(r)};delete en.dirty;
+      const en={...r,photos,code:r.kind==='stock'?'':code(r),health:r.kind==='queen'||r.kind==='stock'?'':health(r)};delete en.dirty;
       const res=await fetch(c.endpoint,{method:'POST',body:JSON.stringify({key:c.key,entries:[en]})}).then(x=>x.json());
       if(!res.ok)throw new Error(res.error||'Sheet refused the entry');
       const back=(res.results&&res.results[0]&&res.results[0].photos)||[];
@@ -699,6 +730,32 @@ function status(){
   $('#sampleBar').hidden=!S.entries.some(r=>r.sample);
   const si=$('#syncInfo');if(si)si.innerHTML=(c.endpoint?`<div>${S.lastSync?'Last synced '+esc(new Date(S.lastSync).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):'Not synced yet'}${q?` · ${q} waiting`:''}</div>`:'<div class="mute">Paste the web app URL and key from your Google Apps Script (see the setup guide). Each phone needs this once.</div>')+(S.syncErr?`<div style="color:var(--bad)">${esc(S.syncErr)}</div>`:'');
 }
+
+/* ---------- stock: spare boxes, lids, bases and frames ----------
+   Each save is an entry of kind 'stock' holding only the counts that changed, e.g. {"QE.poly.box":4}, so counts made on
+   two phones combine and the latest of each wins. hive stays empty so older versions don't take it for a hive.
+   The hub's Apiary page (Stores) reads the same records. */
+const SKP=[['box','Boxes',''],['lid','Lids',''],['base','Bases',''],['unwaxed','Unwaxed frames','no foundation yet'],['waxed','Waxed frames','foundation in'],['drawn','Drawn frames','stickies']];
+const SKM=[['poly','Poly'],['wood','Wood']],SKS=['QE','QV'];
+let skSide='QE',skMat='poly',skDraft={};
+const stockRows=()=>S.entries.filter(r=>r.kind==='stock'&&!r.deleted&&r.stock).sort((a,b)=>(a.saved||0)-(b.saved||0));
+const stockNow=()=>Object.assign({},...stockRows().map(r=>r.stock));
+const skVal=(now,k)=>k in skDraft?skDraft[k]:now[k];
+function stockTxt(st){return SKS.flatMap(s=>SKM.map(([m,ml])=>{const p=SKP.filter(([k])=>st[`${s}.${m}.${k}`]!=null).map(([k,n])=>`${n.toLowerCase()} ${st[`${s}.${m}.${k}`]}`);return p.length?`${label(s)} ${ml.toLowerCase()}: ${p.join(', ')}`:''})).filter(Boolean).join('; ')}
+function skSet(k,v){const now=stockNow();v=v==null?null:Math.max(0,Math.min(999,Math.round(v)));if(v==null||v===now[k])delete skDraft[k];else skDraft[k]=v;$('#skMsg').textContent=''}
+function skBar(){const n=Object.keys(skDraft).length;$('#skSave').textContent=n?`Save ${n} change${n===1?'':'s'}`:'Save count';$('#skSave').disabled=!n;$('#skSave').style.opacity=n?1:.5}
+function stockView(){
+  const now=stockNow(),t=document.activeElement;
+  press('[data-a=who]',b=>S.who===b.dataset.v);press('[data-a=skside]',b=>b.dataset.v===skSide);press('[data-a=skmat]',b=>b.dataset.v===skMat);
+  if(!(t&&t.classList.contains('skn')))$('#skRows').innerHTML=SKP.map(([p,n,h])=>{const k=`${skSide}.${skMat}.${p}`,v=skVal(now,k);return `<div class="skr${k in skDraft?' chg':''}"><div class="lbl"><span>${n}${h?`<small>${h}</small>`:''}</span></div><div class="step"><button data-a="skstep" data-k="${k}" data-d="-1" aria-label="Fewer ${n.toLowerCase()}">−</button><input class="skn" data-k="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${v==null?'':v}" placeholder="–" aria-label="${n}"><button data-a="skstep" data-k="${k}" data-d="1" aria-label="More ${n.toLowerCase()}">+</button></div></div>`}).join('');
+  const c=(s,m,p)=>now[`${s}.${m}.${p}`]??'–';
+  $('#skNow').innerHTML=`<table class="sktab"><thead><tr><th></th><th colspan="2"><i class="sw qe-c" style="border-radius:4px"></i>QE</th><th colspan="2" class="l"><i class="sw qv-c" style="border-radius:4px"></i>QV</th></tr><tr><th></th><th>Poly</th><th>Wood</th><th class="l">Poly</th><th>Wood</th></tr></thead><tbody>${SKP.map(([p,n])=>`<tr><td>${n}</td>${SKS.map((s,i)=>`<td${i?' class="l"':''}>${c(s,'poly',p)}</td><td>${c(s,'wood',p)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="small mute" style="margin-top:8px">A dash means it hasn't been counted yet.</div>`;
+  $('#skHist').innerHTML=stockRows().slice(-10).reverse().map(r=>`<div class="skh"><b>${fd(r.date)}</b> <span class="small mute">· ${esc(r.by||'')} · ${r.dirty?'waiting to sync':'in the Sheet'}</span><br>${esc(stockTxt(r.stock))}</div>`).join('')||'<div class="small mute">No counts saved yet.</div>';
+  skBar();
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('skn'))return;t.value=t.value.replace(/\D/g,'');skSet(t.dataset.k,t.value===''?null:+t.value);t.closest('.skr').classList.toggle('chg',t.dataset.k in skDraft);skBar()});
+document.addEventListener('focusin',e=>{if(e.target.classList.contains('skn'))e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.classList.contains('skn')&&e.target.value===''){const v=stockNow()[e.target.dataset.k];if(v!=null)e.target.value=v}});
 
 /* ---------- hives & log ---------- */
 const byHive=id=>live().filter(r=>r.hive===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0));
@@ -737,17 +794,18 @@ function show(v){
   press('[data-a=tab]',b=>b.dataset.v===v);
   if(v==='hives'){$('#hiveList').hidden=!!detailHive;$('#hiveDetail').hidden=!detailHive;detailHive?detail(detailHive):hives()}
   if(v==='log')log();
+  if(v==='stock')stockView();
   if(v==='ref')refView();
   status();window.scrollTo(0,0);
 }
-function refresh(){const v=document.querySelector('.view:not([hidden])').id.slice(2);if(v==='hives'){detailHive?detail(detailHive):hives()}else if(v==='log'){const y=scrollY;log();scrollTo(0,y)}else{hivePick();sync()}status()}
+function refresh(){const v=document.querySelector('.view:not([hidden])').id.slice(2);if(v==='hives'){detailHive?detail(detailHive):hives()}else if(v==='log'){const y=scrollY;log();scrollTo(0,y)}else if(v==='stock')stockView();else{hivePick();sync()}status()}
 function newId(){return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k;
   // Ignore an accidental double-tap on the same button (steppers excepted, so quick counting still works)
-  if(!['step','bxn'].includes(a)){const now=Date.now();if(LT.el===t&&now-LT.t<400){LT.t=now;return}LT.el=t;LT.t=now}
+  if(!['step','bxn','skstep'].includes(a)){const now=Date.now();if(LT.el===t&&now-LT.t<400){LT.t=now;return}LT.el=t;LT.t=now}
   if(a==='hive'){F.hive=F.hive===v?null:v;hivePick();sync()}
   else if(a==='split'){F.hive=v;sync()}
   else if(a==='bxn'){const d=+t.dataset.d;if(d>0&&F.stack.length===0&&F.hive&&lastStack(F.hive).length){F.stack=lastStack(F.hive)}else if(d>0&&F.stack.length===0)F.stack=[{t:'br',r:null}];else if(d>0&&F.stack.length<7)F.stack.push({t:F.stack.length>=2?'hn':'br',r:null,c:null});else if(d<0&&F.stack.length)F.stack.pop();bxDraw()}
@@ -759,6 +817,11 @@ document.addEventListener('click',e=>{
   else if(a==='addhive'){adding=!adding;hivePick();sync();if(adding)$('#newHive').focus()}
   else if(a==='addok'){const x=$('#newHive').value.trim();if(x){const id=x.toUpperCase().replace(/\s+/g,'-');if(!allIds().includes(id))S.hives.push({id,label:x});F.hive=id;adding=false;store();hivePick();sync()}}
   else if(a==='who'){F.by=S.who=v;store();sync()}
+  else if(a==='skside'||a==='skmat'){if(document.activeElement)document.activeElement.blur();a==='skside'?skSide=v:skMat=v;stockView()}
+  else if(a==='skstep'){if(document.activeElement)document.activeElement.blur();skSet(k,(skVal(stockNow(),k)||0)+ +t.dataset.d);stockView()}
+  else if(a==='sksave'){if(document.activeElement)document.activeElement.blur();if(!Object.keys(skDraft).length)return;
+    const st={...skDraft};S.entries.push({id:newId(),kind:'stock',hive:'',date:today(),by:S.who,stock:st,notes:'Stock count. '+stockTxt(st),photos:[],dirty:true,saved:Date.now()});
+    skDraft={};store();stockView();$('#skMsg').textContent='Saved';status();syncNow()}
   else if(a==='q'){F.queen=F.queen===v?null:v;if(F.queen!=='yes')F.queenEv=null;sync()}
   else if(a==='ev'||a==='lay'||a==='temper'){const f={ev:'queenEv',lay:'laying',temper:'temper'}[a];F[f]=F[f]===v?null:v;sync()}
   else if(['qstage','qfrom','qhive','qcarry'].includes(a)){
