@@ -389,7 +389,7 @@ details.ent .body div{margin:3px 0}
 {
 /* Fill these in before deploying, or enter them on the Log tab of each phone. */
 const CONFIG={endpoint:'',key:''};
-const APPV='v13 · 28 Dec 2026';
+const APPV='v14 · 28 Dec 2026';
 
 const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -449,13 +449,14 @@ const GEN=["Robbie's","Martin's Mongrels","Heather's","Maynard's","Olwagen's","R
 const genes=()=>[...new Set([...GEN,...(S.lines||[]),...live().map(r=>r.queenLine).filter(Boolean)])];
 const QS={src:'Introduced',line:'',date:''};
 /* Where a queen came from. All of it lives in the one queenSrc text, e.g. "Mated, spare from QV-N1 on 2026-12-28",
-   so it syncs through the existing Sheet column. "Introduced" is the older value and means the stage wasn't recorded. */
-const STAGES=[['Queen cell','Queen cell'],['Emerged','Emerged, unmated'],['Mated','Mated']];
+   so it syncs through the existing Sheet column. A leading "Introduced" is the older value and means the stage wasn't recorded.
+   The Introduced source button is stored as "from elsewhere" so phones still on v13 can read it. "raised here" is no longer offered but still displays. */
+const STAGES=[['Queen cell','Cell'],['Emerged','Emerged'],['Mated','Mated']];
 const DATEL={'Queen cell':'Date the cell went in',Emerged:'Date she emerged',Mated:'Date she mated',Introduced:'Date introduced'};
 const srcOf=t=>{const m=/^(Introduced|Queen cell|Emerged|Mated)(?:, (?:(raised here)|(from elsewhere)|spare from (\S+) on (\d{4}-\d\d-\d\d)))?$/.exec(t||'Introduced');
   return m?{stage:m[1],from:m[2]?'here':m[3]?'out':m[4]?'spare':'',hive:m[4]||'',on:m[5]||''}:{stage:'Introduced',from:'',hive:'',on:''}};
 const srcTxt=o=>o.stage+(o.from==='here'?', raised here':o.from==='out'?', from elsewhere':o.from==='spare'&&o.hive?`, spare from ${o.hive} on ${o.on||today()}`:'');
-const qdesc=(src,date,f=fm)=>{const o=srcOf(src);return `${o.hive&&o.stage==='Introduced'?'age from':o.stage.toLowerCase()} ${f(date)}`+(o.from==='here'?' · raised here':o.from==='out'?' · from elsewhere':o.hive?` · ${o.stage==='Queen cell'?'':'spare '}from ${label(o.hive)}, moved in ${fd(o.on)}`:'')};
+const qdesc=(src,date,f=fm)=>{const o=srcOf(src);return `${o.hive&&o.stage==='Introduced'?'age from':o.stage==='Queen cell'?'cell':o.stage.toLowerCase()} ${f(date)}`+(o.from==='here'?' · raised here':o.from==='out'?(o.stage==='Introduced'?'':' · introduced'):o.hive?` · ${o.stage==='Queen cell'?'':'spare part '}from ${label(o.hive)}, moved in ${fd(o.on)}`:'')};
 const dateL=src=>{const o=srcOf(src);return o.hive&&o.stage==='Introduced'?'Her starting date':DATEL[o.stage]};
 const byTime=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0);
 // The latest time this hive's own queen was moved out to another hive (a queen cell leaves the queen behind)
@@ -478,7 +479,7 @@ function srcHtml(k){
   const ids=allIds().filter(x=>x!==q.hive),prod=x=>x==='QV'||x==='QE',list=[...ids.filter(x=>!prod(x)),...ids.filter(prod)];
   const qi=o.hive&&o.stage!=='Queen cell'&&queenInfo(o.hive,true),same=qi&&qi.date===q.date&&(!qi.line||qi.line===q.line);
   return `<div class="sub" style="margin-top:12px">Went in as</div><div class="seg three txt">${STAGES.map(([v,t])=>b('qstage',v,t,o.stage===v)).join('')}</div>
-  <div class="sub">Came from</div><div class="seg three txt">${b('qfrom','here','Raised here',!sp&&o.from==='here')}${b('qfrom','spare','Spare',sp)}${b('qfrom','out','Elsewhere',!sp&&o.from==='out')}</div>
+  <div class="sub">Source</div><div class="seg two txt">${b('qfrom','spare','Spare part',sp)}${b('qfrom','out','Introduced',!sp&&o.from==='out')}</div>
   ${sp?`<div class="sub">Which box?</div><div class="chips">${list.map(x=>`<button class="chip sm" data-a="qhive" data-k="${k}" data-v="${esc(x)}" aria-pressed="${o.hive===x}">${esc(label(x))}</button>`).join('')}</div>`:''}
   ${o.hive?`<div class="sub">Moved in on</div><input type="date" class="qmoved" data-k="${k}" value="${esc(o.on)}">`:''}
   ${qi&&!same?`<button class="btn" style="margin-top:8px;width:100%;font-size:15px;padding:8px 12px" data-a="qcarry" data-k="${k}">Use ${esc(label(o.hive))}'s record: ${esc([qi.txt,qi.line].filter(Boolean).join(' · '))}</button>`:qi?`<div class="small mute" style="margin-top:6px">Age and genetics match ${esc(label(o.hive))}'s record.</div>`:''}`;
