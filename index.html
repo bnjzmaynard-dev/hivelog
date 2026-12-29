@@ -346,6 +346,42 @@ details.ent .body div{margin:3px 0}
 .calc .out b{white-space:nowrap}
 .reads{margin:8px 0 0;padding-left:18px;font-size:15px}.reads li{margin:4px 0}
 </style>
+<style>
+.seg.sides button{min-height:64px;line-height:1.2;padding:6px 4px;font-size:15px}.sides button i{display:block;width:30px;height:9px;border-radius:3px;border:1.5px solid;margin:0 auto 5px}
+.un-c{background:#f2efe6;border-color:#b3ab99!important}
+.qe-c{background:#a9c9ea;border-color:#5f87b3!important}.qv-c{background:#cfe995;border-color:#7f9f3c!important}
+.skr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0}
+.skr .lbl{margin:0;line-height:1.2}.skr .lbl small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.skr .step{gap:4px}.skr .step button{width:48px}
+.skr input{width:64px;min-height:52px;text-align:center;font-weight:700;font-size:19px;padding:4px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.skr.chg input{border-color:var(--honey);background:var(--honey2)}
+.sktab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.sktab th{font-size:12px;color:var(--mute);padding:4px;text-align:center}.sktab td{padding:8px 4px;border-top:1px solid var(--line);text-align:center}
+.sktab th:first-child,.sktab td:first-child{text-align:left}.sktab td:first-child{font-weight:700}
+.sktab .l{border-left:1px solid var(--line)}
+.sktab tr.g td{padding-top:14px;font:700 13px Archivo,system-ui;color:var(--mute);border-top:0}
+.ivh{font-size:17px;margin:20px 0 10px}
+.skh{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+<section class="view" id="v-inventory" hidden>
+  <div class="card">
+    <h2>Count the inventory</h2>
+    <div class="small mute" style="margin:-4px 0 10px">Spare gear on the shelf, not what's in the hives. Tap + and −, or tap a number and type it.</div>
+    <div class="lbl">Who</div><div class="seg two txt"><button data-a="who" data-v="Ben">Ben</button><button data-a="who" data-v="Naomi">Naomi</button></div>
+    <div class="lbl" style="margin-top:14px">For which hives</div>
+    <div class="seg three txt sides"><button data-a="ivside" data-v="QE"><i class="qe-c"></i>Queen<br>Elizabeth</button><button data-a="ivside" data-v="QV"><i class="qv-c"></i>Queen<br>Victoria</button><button data-a="ivside" data-v="UN"><i class="un-c"></i>Undefined</button></div>
+    <h3 class="ivh">Boxes, lids and bases</h3>
+    <div class="seg three txt sides"><button data-a="ivmat" data-v="poly">Poly<br>9 frame</button><button data-a="ivmat" data-v="wood">Wood<br>8 frame</button><button data-a="ivmat" data-v="plastic">Plastic<br>8 frame</button></div>
+    <div id="ivGear"></div>
+    <h3 class="ivh">Frames</h3>
+    <div class="small mute" style="margin:-4px 0 6px">Could go in any hive? Count them under Undefined.</div>
+    <div id="ivFrames"></div>
+    <button class="btn main" style="width:100%;margin-top:6px" data-a="ivsave" id="ivSave">Save count</button>
+    <div class="msg" id="ivMsg" style="text-align:center"></div>
+  </div>
+  <div class="card"><h2>In the inventory</h2><div id="ivNow"></div></div>
+  <div class="card"><h2>Recent counts</h2><div id="ivHist"></div></div>
+</section>
 <section class="view" id="v-ref" hidden>
   <div class="card">
     <h2>Bee maths</h2>
@@ -374,7 +410,7 @@ details.ent .body div{margin:3px 0}
 <div class="lb" id="lb" hidden data-a="closelb"><img id="lbimg" alt=""></div>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{background:none;border:0;color:#e6d6bd;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700}
 .tabs button[aria-pressed=true]{color:var(--honey)}
 </style>
@@ -382,6 +418,7 @@ details.ent .body div{margin:3px 0}
   <button data-a="tab" data-v="inspect"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Inspect</button>
   <button data-a="tab" data-v="hives"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 4v8l-7 4-7-4V7z"/></svg>Hives</button>
   <button data-a="tab" data-v="log"><svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Log</button>
+  <button data-a="tab" data-v="inventory"><svg class="i" viewBox="0 0 24 24"><path d="M4 3v18M20 3v18M4 4h16M4 12h16M4 20h16M8 8v4M11 7v5M15 16v4M18 15.5v4.5"/></svg>Inventory</button>
   <button data-a="tab" data-v="ref"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/></svg>Bee maths</button>
 </nav>
 
@@ -389,7 +426,7 @@ details.ent .body div{margin:3px 0}
 {
 /* Fill these in before deploying, or enter them on the Log tab of each phone. */
 const CONFIG={endpoint:'',key:''};
-const APPV='v14 · 28 Dec 2026';
+const APPV='v15 · 29 Dec 2026';
 
 const K='hivelog.v2', $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -440,7 +477,7 @@ const POLLEN=[['Yellow','#f2c230'],['Orange','#e8862a'],['Cream','#efe3c2'],['Wh
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const cfg=()=>({endpoint:S.cfg.endpoint||CONFIG.endpoint,key:S.cfg.key||CONFIG.key});
 const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const live=()=>S.entries.filter(r=>!r.deleted);
+const live=()=>S.entries.filter(r=>!r.deleted&&r.kind!=='inventory');
 const label=id=>{if(id==='QV')return'Queen Victoria';if(id==='QE')return'Queen Elizabeth';const c=S.hives.find(h=>h.id===id);if(c)return c.label;return id.replace('-N',' nuc ').replace(/^S(\d+)$/,'Swarm $1')};
 const SPLIT=/^(Q[VE]-N\d+)([AB])$/;
 const allIds=()=>{const b=BASE.flatMap(g=>g[1].map(x=>x[0])),ex=[...new Set([...S.hives.map(h=>h.id),...live().map(r=>r.hive)])].filter(x=>x&&!b.includes(x)),out=[];
@@ -678,7 +715,7 @@ async function syncNow(){
   try{
     for(const r of S.entries.filter(x=>x.dirty&&!x.sample)){
       const photos=[];for(const p of r.photos||[]){if(p.fileId)photos.push({id:p.id,fileId:p.fileId});else{const d=await getPhoto(p.id);photos.push({id:p.id,data:d?d.split(',')[1]:null})}}
-      const en={...r,photos,code:code(r),health:r.kind==='queen'?'':health(r)};delete en.dirty;
+      const en={...r,photos,code:r.kind==='inventory'?'':code(r),health:r.kind==='queen'||r.kind==='inventory'?'':health(r)};delete en.dirty;
       const res=await fetch(c.endpoint,{method:'POST',body:JSON.stringify({key:c.key,entries:[en]})}).then(x=>x.json());
       if(!res.ok)throw new Error(res.error||'Sheet refused the entry');
       const back=(res.results&&res.results[0]&&res.results[0].photos)||[];
@@ -699,6 +736,34 @@ function status(){
   $('#sampleBar').hidden=!S.entries.some(r=>r.sample);
   const si=$('#syncInfo');if(si)si.innerHTML=(c.endpoint?`<div>${S.lastSync?'Last synced '+esc(new Date(S.lastSync).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):'Not synced yet'}${q?` · ${q} waiting`:''}</div>`:'<div class="mute">Paste the web app URL and key from your Google Apps Script (see the setup guide). Each phone needs this once.</div>')+(S.syncErr?`<div style="color:var(--bad)">${esc(S.syncErr)}</div>`:'');
 }
+
+/* ---------- inventory: spare boxes, lids, bases and frames ----------
+   Each save is an entry of kind 'inventory' holding only the counts that changed, e.g. {"QE.poly.box":4,"UN.waxed":20},
+   so counts made on two phones combine and the latest of each wins. Frames have no type. hive stays empty so older
+   versions don't take it for a hive. The hub's Apiary page (Inventory) reads the same records. */
+const IVG=[['box','Boxes'],['lid','Lids'],['base','Bases']],IVM=[['poly','Poly'],['wood','Wood'],['plastic','Plastic']];
+const IVF=[['unwaxed','Unwaxed frames','no foundation yet'],['waxed','Waxed frames','foundation in'],['drawn','Drawn frames','stickies']];
+const IVS=[['QE','Queen Elizabeth'],['QV','Queen Victoria'],['UN','Undefined']];
+let ivSide='QE',ivMat='poly',ivDraft={};
+const ivRows=()=>S.entries.filter(r=>r.kind==='inventory'&&!r.deleted&&r.inventory).sort((a,b)=>(a.saved||0)-(b.saved||0));
+const ivNow=()=>Object.assign({},...ivRows().map(r=>r.inventory));
+const ivVal=(now,k)=>k in ivDraft?ivDraft[k]:now[k];
+function ivTxt(st){return IVS.map(([s,sn])=>{const p=[...IVM.flatMap(([m])=>IVG.map(([k,n])=>[`${s}.${m}.${k}`,`${m} ${n.toLowerCase()}`])),...IVF.map(([k,n])=>[`${s}.${k}`,n.toLowerCase()])].filter(([k])=>st[k]!=null).map(([k,n])=>`${n} ${st[k]}`);return p.length?`${sn}: ${p.join(', ')}`:''}).filter(Boolean).join('; ')}
+function ivSet(k,v){const now=ivNow();v=v==null?null:Math.max(0,Math.min(999,Math.round(v)));if(v==null||v===now[k])delete ivDraft[k];else ivDraft[k]=v;$('#ivMsg').textContent=''}
+function ivBar(){const n=Object.keys(ivDraft).length;$('#ivSave').textContent=n?`Save ${n} change${n===1?'':'s'}`:'Save count';$('#ivSave').disabled=!n;$('#ivSave').style.opacity=n?1:.5}
+function inventoryView(){
+  const now=ivNow(),t=document.activeElement;
+  press('[data-a=who]',b=>S.who===b.dataset.v);press('[data-a=ivside]',b=>b.dataset.v===ivSide);press('[data-a=ivmat]',b=>b.dataset.v===ivMat);
+  const row=(k,n,h)=>{const v=ivVal(now,k);return `<div class="skr${k in ivDraft?' chg':''}"><div class="lbl"><span>${n}${h?`<small>${h}</small>`:''}</span></div><div class="step"><button data-a="ivstep" data-k="${k}" data-d="-1" aria-label="Fewer ${n.toLowerCase()}">−</button><input class="skn" data-k="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${v==null?'':v}" placeholder="–" aria-label="${n}"><button data-a="ivstep" data-k="${k}" data-d="1" aria-label="More ${n.toLowerCase()}">+</button></div></div>`};
+  if(!(t&&t.classList.contains('skn'))){$('#ivGear').innerHTML=IVG.map(([p,n])=>row(`${ivSide}.${ivMat}.${p}`,n)).join('');$('#ivFrames').innerHTML=IVF.map(([p,n,h])=>row(`${ivSide}.${p}`,n,h)).join('')}
+  const tr=(n,key)=>`<tr><td>${n}</td>${IVS.map(([s])=>`<td>${now[key(s)]??'–'}</td>`).join('')}</tr>`,g=n=>`<tr class="g"><td colspan="4">${n}</td></tr>`;
+  $('#ivNow').innerHTML=`<table class="sktab"><thead><tr><th></th>${[['qe','QE'],['qv','QV'],['un','Undefined']].map(([c,n])=>`<th><i class="sw ${c}-c" style="border-radius:4px;display:block;margin:0 auto 3px"></i>${n}</th>`).join('')}</tr></thead><tbody>${IVG.map(([p,n])=>g(n)+IVM.map(([m,mn])=>tr(mn,s=>`${s}.${m}.${p}`)).join('')).join('')}${g('Frames')}${IVF.map(([p,n])=>tr(n.replace(' frames',''),s=>`${s}.${p}`)).join('')}</tbody></table><div class="small mute" style="margin-top:8px">A dash means it hasn't been counted yet.</div>`;
+  $('#ivHist').innerHTML=ivRows().slice(-10).reverse().map(r=>`<div class="skh"><b>${fd(r.date)}</b> <span class="small mute">· ${esc(r.by||'')} · ${r.dirty?'waiting to sync':'in the Sheet'}</span><br>${esc(ivTxt(r.inventory))}</div>`).join('')||'<div class="small mute">No counts saved yet.</div>';
+  ivBar();
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('skn'))return;t.value=t.value.replace(/\D/g,'');ivSet(t.dataset.k,t.value===''?null:+t.value);t.closest('.skr').classList.toggle('chg',t.dataset.k in ivDraft);ivBar()});
+document.addEventListener('focusin',e=>{if(e.target.classList.contains('skn'))e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.classList.contains('skn')&&e.target.value===''){const v=ivNow()[e.target.dataset.k];if(v!=null)e.target.value=v}});
 
 /* ---------- hives & log ---------- */
 const byHive=id=>live().filter(r=>r.hive===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.saved||0)-(b.saved||0));
@@ -737,17 +802,18 @@ function show(v){
   press('[data-a=tab]',b=>b.dataset.v===v);
   if(v==='hives'){$('#hiveList').hidden=!!detailHive;$('#hiveDetail').hidden=!detailHive;detailHive?detail(detailHive):hives()}
   if(v==='log')log();
+  if(v==='inventory')inventoryView();
   if(v==='ref')refView();
   status();window.scrollTo(0,0);
 }
-function refresh(){const v=document.querySelector('.view:not([hidden])').id.slice(2);if(v==='hives'){detailHive?detail(detailHive):hives()}else if(v==='log'){const y=scrollY;log();scrollTo(0,y)}else{hivePick();sync()}status()}
+function refresh(){const v=document.querySelector('.view:not([hidden])').id.slice(2);if(v==='hives'){detailHive?detail(detailHive):hives()}else if(v==='log'){const y=scrollY;log();scrollTo(0,y)}else if(v==='inventory')inventoryView();else{hivePick();sync()}status()}
 function newId(){return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k;
   // Ignore an accidental double-tap on the same button (steppers excepted, so quick counting still works)
-  if(!['step','bxn'].includes(a)){const now=Date.now();if(LT.el===t&&now-LT.t<400){LT.t=now;return}LT.el=t;LT.t=now}
+  if(!['step','bxn','ivstep'].includes(a)){const now=Date.now();if(LT.el===t&&now-LT.t<400){LT.t=now;return}LT.el=t;LT.t=now}
   if(a==='hive'){F.hive=F.hive===v?null:v;hivePick();sync()}
   else if(a==='split'){F.hive=v;sync()}
   else if(a==='bxn'){const d=+t.dataset.d;if(d>0&&F.stack.length===0&&F.hive&&lastStack(F.hive).length){F.stack=lastStack(F.hive)}else if(d>0&&F.stack.length===0)F.stack=[{t:'br',r:null}];else if(d>0&&F.stack.length<7)F.stack.push({t:F.stack.length>=2?'hn':'br',r:null,c:null});else if(d<0&&F.stack.length)F.stack.pop();bxDraw()}
@@ -759,6 +825,11 @@ document.addEventListener('click',e=>{
   else if(a==='addhive'){adding=!adding;hivePick();sync();if(adding)$('#newHive').focus()}
   else if(a==='addok'){const x=$('#newHive').value.trim();if(x){const id=x.toUpperCase().replace(/\s+/g,'-');if(!allIds().includes(id))S.hives.push({id,label:x});F.hive=id;adding=false;store();hivePick();sync()}}
   else if(a==='who'){F.by=S.who=v;store();sync()}
+  else if(a==='ivside'||a==='ivmat'){if(document.activeElement)document.activeElement.blur();a==='ivside'?ivSide=v:ivMat=v;inventoryView()}
+  else if(a==='ivstep'){if(document.activeElement)document.activeElement.blur();ivSet(k,(ivVal(ivNow(),k)||0)+ +t.dataset.d);inventoryView()}
+  else if(a==='ivsave'){if(document.activeElement)document.activeElement.blur();if(!Object.keys(ivDraft).length)return;
+    const st={...ivDraft};S.entries.push({id:newId(),kind:'inventory',hive:'',date:today(),by:S.who,inventory:st,notes:'Inventory count. '+ivTxt(st),photos:[],dirty:true,saved:Date.now()});
+    ivDraft={};store();inventoryView();$('#ivMsg').textContent='Saved';status();syncNow()}
   else if(a==='q'){F.queen=F.queen===v?null:v;if(F.queen!=='yes')F.queenEv=null;sync()}
   else if(a==='ev'||a==='lay'||a==='temper'){const f={ev:'queenEv',lay:'laying',temper:'temper'}[a];F[f]=F[f]===v?null:v;sync()}
   else if(['qstage','qfrom','qhive','qcarry'].includes(a)){
